@@ -650,15 +650,15 @@ function pagePolish(){
 function buildRequest(){
   const L=[],sel=D.select||{};
   L.push('['+LABEL+' 담임 영역 초안 요청 자료]');
-  L.push('이 자료의 사실만으로 자율·진로·행특 초안을 써 주세요. 답이 비어 있는 질문의 내용은 단정하지 말고 확인할 것으로 남겨 주세요.');
+  L.push('lego의 references/draft.md 1·2절을 따라, 이 자료의 사실만으로 자율·진로·행특 초안과 문장별 근거표를 써 주세요. 답이 비어 있는 질문의 내용은 단정하지 말고 확인할 것으로 남깁니다. 초안을 내기 전에 제출 전 검독을 하고 scripts/review_draft.py를 통과한 본문을 냅니다.');
   L.push('','■ 영역 배정');
   const used=[];
   const altUse=[];
   for(const a of arr(sel.areas)){const cu=curAssign(a.area);
     const fixed=!!S.fix[a.area];
     L.push(a.area+': 중심 = '+(cu.main||'(없음)')+' / 보조 = '+(cu.sub||'(없음)')+(fixed?'  [담임이 정함 · 그대로 따를 것]':'  [잠정안 · 아래 답을 모두 읽고 이 영역에 가장 좋은 조합을 다시 고를 것]'));
-    if(has(a.concept)) L.push('  잠정 방향: '+a.concept);
-    for(const d of arr(D.decision).filter(d=>d.area===a.area)){
+    if(!fixed&&has(a.concept)) L.push('  잠정 방향: '+a.concept);
+    if(!fixed) for(const d of arr(D.decision).filter(d=>d.area===a.area)){
       const v=has(d.q)?S.answers[hash(d.q)]:S.tasks[hash(d.task)];
       L.push('  갈림길 '+(has(d.q)?'질문: '+d.q:'보완 과제: '+d.task)+'\n    답: '+(has(v)?String(v).trim():'(없음)')+'\n    ✓ '+(d.ifYes||'')+'\n    ✗ '+(d.ifNo||''));}
     if(!fixed) for(const n of arr(a.alt)) if(n!==cu.main&&n!==cu.sub) altUse.push([n,a.area+' 교체 후보']);
@@ -689,9 +689,11 @@ function buildRequest(){
   L.push('','■ 행특 자료');
   if(ht){L.push('갈래 근거:');for(const e of arr(ht.ev)) L.push('- '+e[0]+': '+e[1]);}
   const hp=arr(D.polish).find(x=>x.target==='행특');
-  if(hp){for(const r of arr(hp.rows)) if(has(r.q)) L.push('- 질문: '+r.q+'\n  답: '+(answered(r.q)?S.answers[hash(r.q)].trim():'(답 없음)'));
+  if(hp){for(const r of arr(hp.rows)){ if(has(r.q)) L.push('- 질문: '+r.q+'\n  답: '+(answered(r.q)?S.answers[hash(r.q)].trim():'(답 없음)'));
+      if(has(r.task)) L.push('- 보완 과제: '+r.task+'\n  결과: '+(taskDone(r.task)?S.tasks[hash(r.task)].trim():'(결과 없음)'));}
     if(has(S.obs['행특'])) L.push('담임 관찰: '+S.obs['행특'].trim());
     if(arr(hp.avoid).length) L.push('쓰지 말 것: '+arr(hp.avoid).join(' / '));}
+  for(const [col,txt] of Object.entries((RAW.records)||{})) if(/2\s*학년/.test(col)&&/동아리/.test(col)&&has(txt)) L.push('2학년 동아리 기록 (한 구절씩 근거로만):',String(txt).trim());
   for(const o of arr(D.outq)) L.push('- 활동 밖 질문: '+o.q+'\n  답: '+(answered(o.q)?S.answers[hash(o.q)].trim():'(답 없음)'));
   if(has(S.year)) L.push('한 해 동안 본 모습(담임): '+S.year.trim());
   L.push('출결(담임 확인): '+(has(S.attend)?S.attend.trim():'(적지 않음)'));

@@ -105,7 +105,8 @@ def check(d, names):
             need(isinstance(e, dict) and e.get("src") and e.get("text"), f"flows {i}번 ev: {{src, tag, text}} 꼴입니다.")
     need(is_list(d.get("lenses")) and len(d["lenses"]) == 5, "lenses: 다섯 가지 눈을 모두 적습니다.")
     hyps = d.get("hypotheses", [])
-    need(is_list(hyps) and 1 <= len(hyps) <= 3, "hypotheses: 가설은 1~3개입니다.")
+    lo = 1 if (d.get("overview") or {}).get("verdict") == "O" else 0
+    need(is_list(hyps) and lo <= len(hyps) <= 3, f"hypotheses: 가설은 {lo}~3개입니다(물줄기가 있으면 1개 이상).")
     for f in d.get("flows", []):
         need(all(str(f.get(k, "")).strip() for k in ("plain", "y1", "look")),
              f"물줄기 {f.get('id')}: plain(무엇이 되풀이되나), y1(1학년 기록), look(2학년 활동에서 볼 것)을 채웁니다.")
