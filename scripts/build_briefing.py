@@ -95,6 +95,21 @@ def is_list(v):
     return isinstance(v, list)
 
 
+def dotted(value, path="분석"):
+    """담임이 읽는 문장을 가운데 점( · )으로 이어 붙인 곳을 찾는다(낱말 사이 '진로·자율'은 괜찮다)."""
+    out = []
+    if isinstance(value, dict):
+        for k, v in value.items():
+            if not str(k).startswith("_"):
+                out += dotted(v, f"{path}.{k}")
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            out += dotted(v, f"{path}[{i}]")
+    elif isinstance(value, str) and " · " in value:
+        out.append(f"{path}: {value[:30]}…")
+    return out
+
+
 def check(d, names):
     need(isinstance(d.get("overview"), dict) and d["overview"].get("verdict") in ("O", "X"),
          "overview.verdict는 O나 X입니다.")
@@ -162,7 +177,10 @@ def check(d, names):
         for r in p.get("rows", []):
             need(r.get("kind") in ("다듬기", "더하기"), f"polish '{t}': rows.kind는 다듬기나 더하기입니다.")
             need(bool(r.get("q")) != bool(r.get("task")), f"polish '{t}': 한 줄에는 질문(q)과 보완 과제(task) 가운데 하나만 씁니다.")
-            need(str(r.get("basis", "")).strip(), f"polish '{t}' '{r.get('what','')}': 평가요소 근거(basis)가 비어 있습니다.")
+            need(str(r.get("gap", "")).strip() or str(r.get("basis", "")).strip(),
+                 f"polish '{t}' '{r.get('what','')}': 빠진 것(gap)이 비어 있습니다.")
+            if str(r.get("gap", "")).strip():
+                need(str(r.get("std", "")).strip(), f"polish '{t}' '{r.get('what','')}': 대학 기준(std)이 비어 있습니다.")
             if r.get("q"):
                 need(r["q"] not in pol_q, f"질문이 두 번 나옵니다: {r['q'][:30]}…")
                 pol_q.add(r["q"])
@@ -183,6 +201,7 @@ def check(d, names):
             need(x["task"] in task_texts, f"decision 보완 과제는 tasks에 같은 문장으로 있어야 합니다: {x['task'][:24]}…")
     need(len(d.get("decision", [])) <= 3, "decision: 배정을 가르는 것만 둡니다(영역 전체에서 세 개까지).")
     need(len(d.get("outq", [])) <= 4, "outq: 활동 밖 질문은 네 개까지입니다.")
+
 
 
 # ---------- 조립 ----------
@@ -257,6 +276,7 @@ def cmd_new(a):
         for k, v in count_words.sections(a.records, a.one_student).items():
             raw["records"][k] = apply_mask(v.strip(), mask)
     check(d, set(names))
+    dots = dotted(d)
     find_masked(mask, d, "분석")
     crit = os.path.join(ASSETS, "criteria.json")
     if os.path.exists(crit):
@@ -286,6 +306,10 @@ def cmd_new(a):
         print(f"가림: {len(mask)}개 항목. 대체 표기: {', '.join(dict.fromkeys(n or '(삭제)' for _, n in mask))}")
     if a.keep:
         print("담임이 적어 둔 내용을 옮겨 담았습니다.")
+    if dots:
+        print(f"다듬을 것: 문장을 가운데 점( · )으로 이은 곳이 {len(dots)}군데 있습니다. 문장을 나누거나 칸을 나눠 다시 만듭니다.")
+        for x in dots[:8]:
+            print("  " + x)
 
 
 def main():
