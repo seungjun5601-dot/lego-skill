@@ -266,6 +266,37 @@ textarea.filled{border-color:#b9d2ea;background:#fff}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
 
+
+/* 판단과 질문 나누기 */
+.acttop{position:relative;padding:18px 24px}
+.acttop .src{color:var(--muted);font-size:13.5px}
+.acttop h3{font-size:22px;margin:2px 0 6px}
+.acttop .jump{position:absolute;right:20px;top:18px}
+.part{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);margin:0 0 18px;overflow:hidden;scroll-margin-top:70px}
+.part>.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#fff}
+.part.judge>.ph{background:var(--accent)}
+.part.ask>.ph{background:#2f3a48}
+.part .pk{font-size:13px;font-weight:700;border-radius:999px;padding:2px 12px;background:rgba(255,255,255,.2)}
+.part .pt2{font-size:20px;font-weight:700;letter-spacing:-.015em}
+.part .ps{font-size:14px;opacity:.85;margin-left:auto}
+.part>.pb{padding:22px 24px}
+.part.ask>.pb{background:#f7f8fa}
+.pband{display:flex;gap:14px;align-items:flex-start;margin:30px 0 12px;padding:14px 18px;border-radius:12px;border-left:7px solid}
+.pband:first-child{margin-top:0}
+.pband .pnum{flex:none;width:36px;height:36px;border-radius:10px;color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pband .pname{font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.015em}
+.pband .pcnt{font-size:14px;font-weight:700;margin-left:10px;padding:1px 10px;border-radius:999px;background:#fff;vertical-align:middle}
+.pband .pdesc{font-size:15px;color:var(--ink2);margin-top:3px;line-height:1.6}
+.pband.p1{background:var(--p1-bg);border-color:var(--p1)} .pband.p1 .pnum{background:var(--p1)} .pband.p1 .pname,.pband.p1 .pcnt{color:var(--p1)}
+.pband.p2{background:var(--p2-bg);border-color:var(--p2)} .pband.p2 .pnum{background:var(--p2)} .pband.p2 .pname,.pband.p2 .pcnt{color:var(--p2)}
+.pband.p3{background:var(--p3-bg);border-color:var(--p3)} .pband.p3 .pnum{background:var(--p3)} .pband.p3 .pname,.pband.p3 .pcnt{color:var(--p3)}
+.pband.p4{background:var(--p4-bg);border-color:var(--p4)} .pband.p4 .pnum{background:var(--p4)} .pband.p4 .pname,.pband.p4 .pcnt{color:var(--p4)}
+.q.p1,.q.p2,.q.p3,.q.p4{border-left-width:5px}
+.q.p1{border-left-color:var(--p1)} .q.p2{border-left-color:var(--p2)} .q.p3{border-left-color:var(--p3)} .q.p4{border-left-color:var(--p4)}
+.q.p1:not(.done) .qn{background:var(--p1)} .q.p2:not(.done) .qn{background:var(--p2)} .q.p3:not(.done) .qn{background:var(--p3)} .q.p4:not(.done) .qn{background:var(--p4)}
+.q.obsq{margin-top:28px}
+@media (max-width:900px){.acttop .jump{position:static;margin-top:8px}.part .ps{margin-left:0}}
+
 /* 인쇄용 면담지 */
 #p-print .ph{font-size:15pt;font-weight:700;margin:0 0 2px}
 #p-print .pm{font-size:10.5pt;color:#444;margin:0 0 10px}
@@ -436,7 +467,7 @@ const PAGES=[
   {id:'overview',num:'1',title:'한눈에 보기',sub:()=>'먼저 읽기'},
   {id:'acts',num:'2',title:'활동별 판단과 질문',sub:()=>{const c=counts();return '답 '+c.qa+'/'+c.qn+(c.tn?', 과제 '+c.ta+'/'+c.tn:'');}},
   {id:'homeroom',num:'3',title:'행특 방향',sub:()=>'읽기만'},
-  {id:'request',num:'4',title:'활동 고르고 초안 요청',sub:()=>AREAS.map(x=>x+' '+(areaState(x).chosen?'고름':'맡김')).join(', ')},
+  {id:'request',num:'4',title:'활동 고르고 초안 요청',sub:()=>AREAS.map(x=>x+' '+(areaState(x).chosen?'고름':'고르지 않음')).join(', ')},
   {grp:'근거 참고'},
   {id:'records',num:'·',title:'기존 기록 자세히',sub:()=>'이어지는 기록의 근거',ref:true},
   {id:'criteria',num:'·',title:'평가 기준표',sub:()=>'판단의 기준',ref:true},
@@ -500,30 +531,21 @@ function qBlock(r,num){
   return b;
 }
 function actPanel(a){
-  const v=a.view||{};
-  const box=h('div',{class:'card'});
-  box.append(h('div',{class:'acthead'},h('div',{class:'grow'},h('div',{class:'src'},a.src||''),h('h3',null,a.name),
-    h('div',null,chip(v.verdict),has(a.fit)?chip('어울리는 영역: '+a.fit,'blue'):null))));
-  box.append(h('div',{class:'viewbox'},h('div',{class:'vh'},'이 활동, 이렇게 보입니다'),h('div',{class:'vt'},v.text||''),linkPart(a)));
+  const v=a.view||{}, rows=rowsOf(a), k=actCount(a);
+  const head=h('div',{class:'card acttop'},h('div',{class:'src'},a.src||''),h('h3',null,a.name),
+    h('div',null,chip(v.verdict),has(a.fit)?chip('어울리는 영역: '+a.fit,'blue'):null),
+    rows.length?h('button',{class:'btn jump',type:'button',onclick:e=>{const t=e.target.closest('.panel').querySelector('.part.ask');if(t) t.scrollIntoView({behavior:'smooth',block:'start'});}},'질문으로 바로 가기 ↓'):null);
+  /* 1. 판단 */
+  const jb=h('div',{class:'pb'});
+  jb.append(h('div',{class:'viewbox'},h('div',{class:'vh'},'이 활동, 이렇게 보입니다'),h('div',{class:'vt'},v.text||''),linkPart(a)));
   const easy=h('div',{class:'blk'},h('div',{class:'bt'},'쉽게 이해하기'));
   if(has(a.one)) easy.append(h('p',{class:'lead'},a.one));
   if(has(a.start)) easy.append(h('p',null,h('b',null,'시작  '),a.start));
   if(arr(a.did).length) easy.append(h('ol',{class:'stepsx'},arr(a.did).map(d=>h('li',null,h('b',null,d[0]),h('span',null,d[1])))));
   if(has(a.result)) easy.append(h('div',{class:'callout blue'},h('span',{class:'ct'},'결과와 그 뜻'),a.result));
   if(has(a.turn)) easy.append(h('div',{class:'callout good'},h('span',{class:'ct'},'막혔다가 바꾼 것'),a.turn));
-  box.append(easy);
-  const rows=rowsOf(a);
-  if(rows.length){
-    box.append(h('div',{class:'blk',style:'margin-top:24px'},h('div',{class:'bt'},'학생에게 물을 것'),
-      h('p',{class:'small muted',style:'margin:0'},'목적별로 묶었습니다. 앞의 묶음일수록 먼저 묻습니다.')));
-    let n=0;
-    for(const pu of PURPOSES){const rs=rows.filter(r=>r.purpose===pu); if(!rs.length) continue;
-      box.append(h('div',{class:'pgroup'},chip(pu,PCLS[pu]),h('span',{class:'pc'},PGUIDE[pu].then)));
-      for(const r of rs){n++;box.append(qBlock(r,n));}}
-  }
-  if(arr(a.avoid).length) box.append(h('div',{class:'callout low',style:'margin-top:18px'},h('span',{class:'ct'},'기재요령상 쓸 수 없는 것'),h('ul',null,arr(a.avoid).map(x=>h('li',null,x)))));
-  box.append(h('div',{class:'q',style:'margin-top:18px'},h('div',{class:'qt'},h('span',{class:'qn',style:'background:var(--faint)'},'✎'),h('span',null,'담임이 본 것',h('span',{class:'small muted',style:'font-weight:400;margin-left:8px'},'직접 보거나 들은 것이 있으면 적습니다'))),
-    textarea(S.obs[a.name],x=>{S.obs[a.name]=x;},'없으면 비워 둡니다')));
+  jb.append(easy);
+  if(arr(a.avoid).length) jb.append(h('div',{class:'callout low'},h('span',{class:'ct'},'기재요령상 쓸 수 없는 것'),h('ul',null,arr(a.avoid).map(x=>h('li',null,x)))));
   const more=[];
   if(arr(a.eval).length){const MK={'✓':'y','△':'m','✗':'n'};
     more.push(fold('평가요소 대조표',arr(a.eval).map(e=>e.item.replace(/^\S+\s/,'')+' '+e.level).join(', '),[
@@ -537,8 +559,22 @@ function actPanel(a){
   if(lk.verdict==='연결'||lk.verdict==='조건부') more.push(fold('이전 기록과 맞대 본 세 칸',lk.type||'',h('div',{class:'three'},h('div',null,h('b',null,'이전 기록'),lk.prev||'—'),h('div',null,h('b',null,'올해 원문'),lk.now||'—'),h('div',null,h('b',null,'이어진 것, 달라진 것'),lk.diff||'—'))));
   if(arr(a.glos).length) more.push(fold('용어 풀이',arr(a.glos).length+'개',h('div',{class:'tblwrap'},h('table',{class:'tbl'},h('tbody',null,arr(a.glos).map(g=>h('tr',null,h('td',{class:'nw'},h('b',null,g[0])),h('td',null,g[1]))))))));
   const raw=RAW.acts&&RAW.acts[a.name]; if(raw) more.push(fold('학생이 쓴 원문','',h('div',{class:'raw'},raw)));
-  box.append(h('div',{style:'margin-top:18px'},more));
-  return box;
+  if(more.length) jb.append(h('div',{style:'margin-top:16px'},more));
+  const judge=h('section',{class:'part judge'},h('div',{class:'ph'},h('span',{class:'pk'},'판단'),h('span',{class:'pt2'},'이 활동은 어떻게 보이나'),h('span',{class:'ps'},'읽기만 하면 됩니다')),jb);
+  /* 2. 질문 */
+  const qb=h('div',{class:'pb'});
+  let n=0;
+  PURPOSES.forEach(pu=>{const rs=rows.filter(r=>r.purpose===pu); if(!rs.length) return;
+    const c=PCLS[pu];
+    qb.append(h('div',{class:'pband '+c},
+      h('div',{class:'pbt'},h('div',{class:'pname'},pu+' 질문',h('span',{class:'pcnt'},rs.length+'개')),
+        h('div',{class:'pdesc'},PGUIDE[pu].when+' '+PGUIDE[pu].then))));
+    for(const r of rs){n++;const b=qBlock(r,n);b.classList.add(c);qb.append(b);}});
+  qb.append(h('div',{class:'q obsq'},h('div',{class:'qt'},h('span',{class:'qn',style:'background:var(--faint)'},'✎'),h('span',null,'담임이 본 것',h('span',{class:'small muted',style:'font-weight:400;margin-left:8px'},'직접 보거나 들은 것이 있으면 적습니다'))),
+    textarea(S.obs[a.name],x=>{S.obs[a.name]=x;},'없으면 비워 둡니다')));
+  const ask=h('section',{class:'part ask'},h('div',{class:'ph'},h('span',{class:'pk'},'질문'),h('span',{class:'pt2'},'학생에게 물을 것'),
+    h('span',{class:'ps'},rows.length?('질문과 과제 '+rows.length+'개, '+k.d+'개 답함. 위 묶음부터 묻습니다'):'이 활동에는 물을 것이 없습니다')),qb);
+  return [head,judge,ask];
 }
 function purposeGuide(){
   return h('div',{class:'pguide'},PURPOSES.map((pu,i)=>h('div',{class:PCLS[pu]},h('div',{class:'pn'},h('i',null,String(i+1)),pu),
@@ -639,7 +675,7 @@ function pageRequest(){
     if(c.qa<c.qn||c.ta<c.tn) body.append(h('p',{class:'small muted',style:'margin:0 0 14px'},'답이 없는 질문이 있어도 보낼 수 있습니다. 그 내용은 초안에서 단정하지 않고 확인할 것으로 남습니다.'));
     for(const area of AREAS){const st=areaState(area);
       const acts=arr(D.acts).slice().sort((x,y)=>(fitsArea(y,area)?1:0)-(fitsArea(x,area)?1:0));
-      body.append(h('div',{class:'card area'},h('div',{class:'ah'},h('h3',null,area),chip(st.chosen?'담임이 고름':'Claude에게 맡김',st.chosen?'blue':'line')),
+      body.append(h('div',{class:'card area'},h('div',{class:'ah'},h('h3',null,area),st.chosen?chip('담임이 고름','blue'):null),
         h('p',{class:'small muted',style:'margin:0 0 4px'},AREA_HINT[area]),
         acts.map(a=>pickRow(area,a)),
         h('div',{class:'astate'+(st.chosen?' chosen':'')},st.chosen?('중심 '+st.mains.map(n=>shortName(actByName(n))).join(', ')+(st.withs.length?', 함께 쓰기 '+st.withs.map(n=>shortName(actByName(n))).join(', '):'')+'. 이대로 씁니다.')
