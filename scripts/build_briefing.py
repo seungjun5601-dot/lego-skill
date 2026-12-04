@@ -271,10 +271,16 @@ def check_v2(d, names):
         for s in b.get("ev", []):
             src_ok(s[0], "bottomUp")
     hr = d.get("homeroom")
-    need(isinstance(hr, dict) and str(hr.get("concept", "")).strip() and str(hr.get("flow", "")).strip(),
-         "homeroom: concept(학생 전체 한 줄)과 flow(흐름)를 채웁니다.")
+    need(isinstance(hr, dict) and str(hr.get("concept", "")).strip(), "homeroom: concept(학생 전체 한 줄)를 채웁니다.")
+    fl = hr.get("flow")
+    need(isinstance(fl, dict) and all(str(fl.get(k, "")).strip() for k in ("y1", "y2", "now")),
+         "homeroom.flow: y1(1학년의 모습), y2(2학년에 달라진 것), now(그래서 지금 어떤 사람인가)를 채웁니다.")
+    need(is_list(hr.get("directions")) and hr["directions"], "homeroom.directions: 행특에서 살릴 수 있는 방향을 하나 이상 적습니다.")
     for x in hr.get("directions", []):
         need(str(x.get("name", "")).strip() and str(x.get("why", "")).strip(), "homeroom.directions: name과 why를 채웁니다.")
+        arc = x.get("arc")
+        need(isinstance(arc, dict) and all(str(arc.get(k, "")).strip() for k in ("y1", "y2")),
+             f"homeroom.directions '{x.get('name', '')}': arc의 y1(1학년에는)과 y2(2학년에는)를 채웁니다. 1학년에 없으면 없다고 씁니다.")
         for s in x.get("ev", []):
             src_ok(s[0], "homeroom.directions")
 
