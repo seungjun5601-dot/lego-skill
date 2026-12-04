@@ -11,6 +11,7 @@
   --read:42em;
   --bg:#f4f5f7;--card:#fff;--accent:#2b5b8c;--accent2:#1f4670;--accent-soft:#eaf1f9;
   --good:#1b6e45;--good-bg:#e6f3eb;--mid:#8f5b00;--mid-bg:#fcf1d9;--low:#a8261f;--low-bg:#fbe8e6;
+  --p1:#2b5b8c;--p1-bg:#eaf1f9;--p2:#8f5b00;--p2-bg:#fcf1d9;--p3:#1b6e45;--p3-bg:#e6f3eb;--p4:#6a4c93;--p4-bg:#f1ecf8;
   --gray-bg:#eff1f4;--radius:14px;--shadow:0 1px 2px rgba(20,30,50,.05),0 6px 18px rgba(20,30,50,.05);
 }
 *{box-sizing:border-box}
@@ -30,9 +31,16 @@ p{margin:0 0 8px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.primary:hover{background:var(--accent2);color:#fff}
 .btn.big{padding:14px 26px;font-size:17px;border-radius:12px}
+.printmenu{position:relative}
+.printmenu .pop{display:none;position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px;min-width:290px;z-index:40}
+.printmenu.on .pop{display:block}
+.printmenu .pop button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:9px;padding:10px 12px;cursor:pointer}
+.printmenu .pop button:hover{background:var(--accent-soft)}
+.printmenu .pop b{display:block;font-size:15px}
+.printmenu .pop span{display:block;font-size:13px;color:var(--muted)}
 
 /* 레이아웃 */
-.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1220px;margin:0 auto}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1230px;margin:0 auto}
 .side{position:sticky;top:58px;align-self:start;height:calc(100vh - 58px);overflow:auto;padding:24px 12px 24px 20px}
 .side a{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:12px;color:var(--ink2);text-decoration:none;margin-bottom:3px}
 .side a .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#e4e7ec;color:var(--muted);font-size:13px;font-weight:700;flex:none}
@@ -42,35 +50,24 @@ p{margin:0 0 8px}
 .side a.on{background:#fff;box-shadow:var(--shadow)}
 .side a.on .t{color:var(--accent)}
 .side a.on .num{background:var(--accent);color:#fff}
+.side .grp{font-size:12.5px;font-weight:700;color:var(--faint);margin:18px 12px 6px;padding-top:12px;border-top:1px solid var(--line)}
+.side a.ref .num{background:transparent;border:1.5px solid #d5d9e0}
 main{padding:28px 34px 80px;min-width:0}
 .page{display:none;max-width:880px}
 .page.on{display:block}
 
-/* 단계 머리와 요약판 */
+/* 단계 머리 */
 .pagehead{margin:0 0 18px}
 .pagehead .step{display:inline-block;color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;border-radius:999px;padding:2px 12px}
 .pagehead h1{font-size:27px;line-height:1.35;margin:10px 0 6px;letter-spacing:-.02em}
-.pagehead p{color:var(--ink2);font-size:16px;margin:0}
-.summary{display:grid;grid-template-columns:1.25fr 1fr;gap:0;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:26px}
-.summary>div{padding:20px 22px}
-.summary .know{border-right:1px solid var(--line2)}
-.summary .todo{background:#fbfcfe}
-.summary .lbl{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.summary .todo .lbl{color:var(--good)}
-.summary ul{list-style:none;margin:0;padding:0}
-.summary li{position:relative;padding-left:18px;margin:7px 0;line-height:1.6}
-.summary .know li::before{content:'';position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.summary .todo li{padding-left:30px}
-.summary .todo li .n{position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:6px;background:var(--good);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.summary .todo .only{color:var(--ink2)}
+.pagehead p{color:var(--ink2);font-size:16px;margin:0;max-width:var(--read)}
 
 /* 섹션 */
-h2.sec{font-size:19px;margin:34px 0 12px;letter-spacing:-.015em;display:flex;align-items:baseline;gap:10px}
-h2.sec .tag{font-size:13px;color:var(--muted);font-weight:400}
+h2.sec{font-size:19px;margin:34px 0 12px;letter-spacing:-.015em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2.sec .tag{font-size:13.5px;color:var(--muted);font-weight:400}
 h3{font-size:17px;margin:0 0 8px;letter-spacing:-.01em;line-height:1.45}
 .muted{color:var(--muted)}
 .small{font-size:14.5px}
-p.small,.radio p{max-width:var(--read)}
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 14px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 
@@ -81,15 +78,29 @@ p.small,.radio p{max-width:var(--read)}
 .chip.mid{background:var(--mid-bg);color:var(--mid)}
 .chip.low{background:var(--low-bg);color:var(--low)}
 .chip.line{background:#fff;border:1px solid var(--line);color:var(--muted)}
-.chip.warn{background:#fff;border:1.5px solid var(--low);color:var(--low)}
+.chip.p1{background:var(--p1-bg);color:var(--p1)} .chip.p2{background:var(--p2-bg);color:var(--p2)}
+.chip.p3{background:var(--p3-bg);color:var(--p3)} .chip.p4{background:var(--p4-bg);color:var(--p4)}
 
 /* 히어로 */
 .hero{display:flex;gap:22px;align-items:center}
-.verdict{flex:none;width:104px;height:104px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--accent);color:#fff}
-.verdict b{font-size:38px;line-height:1}
-.verdict span{font-size:13px;margin-top:6px}
+.verdict{flex:none;width:112px;height:104px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--accent);color:#fff;text-align:center}
+.verdict b{font-size:36px;line-height:1}
+.verdict span{font-size:12.5px;margin-top:6px;line-height:1.35;white-space:pre-line}
 .verdict.x{background:#7b8494}
-.hero .headline{font-size:20px;font-weight:700;line-height:1.5;margin-bottom:6px;letter-spacing:-.015em}
+.hero .headline{font-size:20px;font-weight:700;line-height:1.55;letter-spacing:-.015em}
+.hero .k{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:4px}
+
+/* 목록 */
+.dots{list-style:none;margin:0;padding:0}
+.dots li{position:relative;padding:10px 0 10px 20px;border-top:1px solid var(--line2);font-size:16px;line-height:1.7}
+.dots li:first-child{border-top:0;padding-top:2px}
+.dots li::before{content:'';position:absolute;left:3px;top:1.05em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.dots li:first-child::before{top:.62em}
+.need{padding:14px 0;border-top:1px solid var(--line2)}
+.need:first-child{border-top:0;padding-top:0}
+.need .nt{font-size:16.5px;font-weight:700;line-height:1.6}
+.need .nf{font-size:15px;color:var(--ink2);margin-top:4px}
+.need .nf b{color:var(--accent);margin-right:6px;font-size:13.5px}
 
 /* 탭 */
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
@@ -121,14 +132,19 @@ details.fold.plain>.inner{padding:4px 0 0;border:0}
 .evgroup+.ev{border-top:0}
 .ev .src{font-weight:700;font-size:14.5px;line-height:1.6;padding-top:2px}
 .ev .tx{font-size:15px;color:var(--ink2)}
-.srcchips{margin-top:6px}
 
 /* 활동 */
 .acthead{display:flex;gap:16px;align-items:flex-start;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line2)}
 .acthead .grow{flex:1;min-width:0}
 .acthead .src{color:var(--muted);font-size:13.5px}
 .acthead h3{font-size:21px;margin:2px 0 6px}
-.lead{font-size:17.5px;font-weight:700;line-height:1.6;margin:0 0 18px;padding:14px 18px;background:var(--accent-soft);border-radius:12px;color:var(--ink)}
+.viewbox{border-radius:14px;padding:18px 20px;margin:0 0 20px;background:var(--accent-soft);border:1.5px solid #cfdeef}
+.viewbox .vh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:14px;color:var(--accent);margin-bottom:8px}
+.viewbox .vt{font-size:16.5px;line-height:1.75;color:var(--ink);max-width:calc(var(--read) + 4em)}
+.viewbox .vl{margin-top:12px;padding-top:12px;border-top:1px solid #cfdeef;font-size:15.5px;line-height:1.7;color:var(--ink2)}
+.viewbox .vl .k{display:block;font-weight:700;font-size:13.5px;margin-bottom:2px}
+.viewbox .vl .k.good{color:var(--good)} .viewbox .vl .k.mid{color:var(--mid)} .viewbox .vl .k.line{color:var(--muted)}
+.lead{font-size:17px;font-weight:700;line-height:1.6;margin:0 0 14px}
 .blk{margin:0 0 18px}
 .blk .bt{font-size:14px;font-weight:700;color:var(--accent);margin:0 0 6px;display:flex;align-items:center;gap:8px}
 .blk .bt::before{content:'';width:4px;height:15px;border-radius:2px;background:var(--accent)}
@@ -150,6 +166,17 @@ details.fold.plain>.inner{padding:4px 0 0;border:0}
 .three b{display:block;font-size:12.5px;color:var(--muted)}
 .raw{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line2);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.8;max-height:460px;overflow:auto}
 
+/* 목적 안내 */
+.pguide{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 8px}
+.pguide>div{border-radius:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-left-width:4px}
+.pguide .p1{border-left-color:var(--p1)} .pguide .p2{border-left-color:var(--p2)} .pguide .p3{border-left-color:var(--p3)} .pguide .p4{border-left-color:var(--p4)}
+.pguide .pn{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15.5px;margin-bottom:4px}
+.pguide .pn i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;color:#fff;font-size:12.5px}
+.pguide .p1 .pn i{background:var(--p1)} .pguide .p2 .pn i{background:var(--p2)} .pguide .p3 .pn i{background:var(--p3)} .pguide .p4 .pn i{background:var(--p4)}
+.pguide .pw{font-size:14.5px;color:var(--ink2);line-height:1.6}
+.pguide .pw b{font-size:13px;color:var(--muted);margin-right:5px}
+.pnote{font-size:14.5px;color:var(--ink2);margin:0 0 20px}
+
 /* 표 */
 .tblwrap{overflow-x:auto}
 .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:15px}
@@ -161,13 +188,15 @@ details.fold.plain>.inner{padding:4px 0 0;border:0}
 .tbl td.nw{white-space:nowrap}
 .tbl tr.click{cursor:pointer}
 .tbl tr.click:hover td{background:#f8fafc}
+.tbl .sub{display:block;font-size:13.5px;color:var(--muted);font-weight:400;margin-top:2px}
 
-/* 눈 */
+/* 관점, 평가요소 */
 .frow{display:grid;grid-template-columns:120px 1fr;gap:4px 14px;margin:12px 0 2px;font-size:15px}
 .frow>b{color:var(--muted);font-size:13.5px;padding-top:2px}
 .look{margin-top:12px;border-radius:12px;padding:12px 16px;background:var(--accent-soft);font-size:15px}
 .look .ct{display:block;font-weight:700;font-size:13.5px;color:var(--accent);margin-bottom:3px}
 .see{font-size:14.5px;color:var(--ink2);background:var(--gray-bg);border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--ink2);margin:0 0 6px}
 .evi{border:1px solid var(--line2);border-radius:12px;padding:14px 16px;margin:10px 0}
 .evi .eh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
 .evi .std{font-size:14px;color:var(--ink2);margin:6px 0 8px}
@@ -183,113 +212,87 @@ details.fold.plain>.inner{padding:4px 0 0;border:0}
 .rub .r1{background:var(--good-bg)} .rub .r2{background:var(--mid-bg)} .rub .r3{background:var(--low-bg)}
 .rub b{display:block;font-size:12.5px;margin-bottom:3px}
 .rub .r1 b{color:var(--good)} .rub .r2 b{color:var(--mid)} .rub .r3 b{color:var(--low)}
-.branch{margin-top:12px;border-radius:12px;border:1.5px solid var(--accent);padding:14px 16px;background:#fff}
-.branch .bh{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--accent);font-size:14px;margin-bottom:8px}
-.branch .bq{font-weight:700;font-size:16px;line-height:1.6;margin:0 0 12px;max-width:var(--read)}
-.branch .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.branch .side2{border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.6}
-.branch .side2.y{background:var(--good-bg)} .branch .side2.n{background:var(--gray-bg)}
-.branch .side2 .k{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
-.branch .side2.y .k{color:var(--good)} .branch .side2.n .k{color:var(--ink2)}
-.branch .side2 .res{display:block;font-weight:700;margin-top:4px;color:var(--ink)}
-.branch .st{font-size:14px;color:var(--muted);margin-top:10px}
-/* 선정 카드 */
-.pick{display:grid;grid-template-columns:56px 1fr;gap:8px 14px;align-items:baseline;margin:6px 0 14px}
-.pick .role{font-size:14px;font-weight:700;color:var(--muted)}
-.pick .nm{font-size:19px;font-weight:700;line-height:1.45;letter-spacing:-.01em}
-.pick .full{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:1px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--ink2);margin:0 0 6px}
-.lbl2{display:block;font-weight:700;font-size:13.5px}
-.lbl2 .sub{display:block;font-weight:400;color:var(--muted);font-size:13.5px}
-/* 면담 보기 전환 */
-.modebar{display:inline-flex;background:#e7eaef;border-radius:12px;padding:4px;margin:0 0 6px;gap:4px}
-.modebar button{border:0;background:transparent;border-radius:9px;padding:8px 18px;font-weight:700;font-size:15px;cursor:pointer;color:var(--ink2)}
-.modebar button.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(20,30,50,.12)}
-.modehint{font-size:14.5px;color:var(--ink2);margin:0 0 18px}
-.mode-prep .q:not(.obs) textarea:not(.filled){display:none}
-.mode-prep .q:not(.obs) .ans-lbl{display:none}
-.mode-prep .q.done .ans-lbl{display:block}
-.mode-talk .q .whyd>summary{display:inline-flex}
-.mode-talk .callout.low,.mode-talk .enough-card{display:none}
-.q.key{border:1.5px solid var(--accent)}
-.lens2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.lens2>div{border-radius:12px;padding:14px 16px}
-.lens2 .now{background:#fafbfc;border:1px solid var(--line2)}
-.lens2 .need{background:var(--accent-soft)}
-.lens2 .lt{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--muted)}
-.lens2 .need .lt{color:var(--accent)}
-.lens2 ul{margin:0;padding-left:18px}
-.lens2 li{margin:4px 0;font-size:15px}
 
 /* 질문 */
-.q{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;background:#fff}
+.pgroup{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-weight:700;font-size:15px}
+.pgroup .pc{font-weight:400;color:var(--muted);font-size:14px}
+.q{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:10px 0;background:#fff}
 .q.done{border-color:#b9d2ea}
 .q .qt{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:17px;line-height:1.55;margin-bottom:10px}
 .q .qn{flex:none;min-width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.q.task .qn{background:var(--mid)}
 .q.done .qn{background:var(--good)}
-.q .whyd{margin:0 0 12px}
-.q .whyd>summary{display:none;cursor:pointer;list-style:none;font-size:14px;font-weight:700;color:var(--accent);padding:2px 0}
-.q .whyd>summary::-webkit-details-marker{display:none}
-.q .why{background:#f7f9fb;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;font-size:15px;line-height:1.65;color:var(--ink2);max-width:calc(var(--read) + 32px)}
+.q .why{background:#f7f9fb;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;font-size:15px;line-height:1.7;color:var(--ink2);margin:0 0 12px;max-width:calc(var(--read) + 32px)}
 .q.task .why{border-left-color:var(--mid)}
 .q .why .wl{display:block;font-size:13px;font-weight:700;color:var(--accent);margin-bottom:2px}
 .q.task .why .wl{color:var(--mid)}
-.q .why .gap{display:block;font-weight:700;color:var(--ink);font-size:15.5px}
-.q .why .rs{display:block;margin-top:2px}
-.q .why .sd{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
-.q .why .sd b,.q .why .gn b{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:0 7px;margin-right:7px;background:var(--gray-bg);color:var(--ink2)}
-.q .why .gn{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
+.q .why details{margin-top:6px}
+.q .why details summary{cursor:pointer;font-size:13.5px;color:var(--muted);list-style:none}
+.q .why details summary::-webkit-details-marker{display:none}
+.q .why details div{font-size:14px;color:var(--muted);margin-top:2px}
 .q .ans-lbl{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 4px}
-.q.task .qn{background:var(--mid)}
-.q.task.done .qn{background:var(--good)}
 textarea{width:100%;min-height:72px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.65;resize:vertical;background:#fcfcfd}
 textarea:focus{outline:0;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
 textarea.filled{border-color:#b9d2ea;background:#fff}
-select{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;max-width:100%}
-.assign{display:grid;grid-template-columns:64px 1fr;gap:10px 12px;align-items:center;margin:10px 0}
-.assign label{font-weight:700;font-size:14.5px;color:var(--ink2)}
-.radio{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0;cursor:pointer;background:#fff}
-.radio input{margin-top:7px;accent-color:var(--accent)}
-.radio>div{flex:1;min-width:0}
-.radio.sel{border-color:var(--accent);background:var(--accent-soft)}
-.okline{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
-.kpi{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 18px}
-.kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:130px}
-.kpi b{display:block;font-size:22px;color:var(--accent);line-height:1.3}
-.kpi span{font-size:13px;color:var(--muted)}
+
+/* 진행 */
+.prog{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.prog>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.prog .pl{font-size:13px;color:var(--muted);font-weight:700}
+.prog .pv{font-size:22px;font-weight:700;color:var(--accent);line-height:1.3}
+.prog .bar{height:6px;border-radius:3px;background:var(--gray-bg);margin-top:8px;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--good);border-radius:3px}
+.todo{list-style:none;margin:0;padding:0}
+.todo li{position:relative;padding:6px 0 6px 32px;line-height:1.6}
+.todo li .n{position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:6px;background:var(--good);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* 활동 고르기 */
+.area{margin-bottom:18px}
+.area .ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.area .ah h3{font-size:20px;margin:0}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line2)}
+.prow .pnm{font-weight:700;font-size:15.5px;line-height:1.5}
+.prow .pmeta{font-size:13.5px;color:var(--muted)}
+.seg{display:inline-flex;background:#e9ecf0;border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:6px 12px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink2);white-space:nowrap}
+.seg button.on.main{background:var(--accent);color:#fff}
+.seg button.on.with{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(20,30,50,.15)}
+.seg button.on.out{background:#fff;color:var(--low);box-shadow:0 1px 3px rgba(20,30,50,.15)}
+.astate{margin-top:10px;font-size:14.5px;border-radius:10px;padding:10px 14px;background:var(--gray-bg);color:var(--ink2)}
+.astate.chosen{background:var(--accent-soft)}
 .pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:13.5px;line-height:1.75;max-height:520px;overflow:auto}
 .pager{display:flex;justify-content:space-between;margin-top:30px;border-top:1px solid var(--line);padding-top:18px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
-.printonly{display:none}
+
+/* 인쇄용 면담지 */
+#p-print .ph{font-size:15pt;font-weight:700;margin:0 0 2px}
+#p-print .pm{font-size:10.5pt;color:#444;margin:0 0 10px}
+#p-print .pa{font-size:13pt;font-weight:700;margin:16px 0 4px;border-bottom:1.5px solid #333;padding-bottom:2px}
+#p-print .pq{break-inside:avoid;margin:8px 0 10px}
+#p-print .pq .t{font-weight:700}
+#p-print .pq .i{font-size:10.5pt;color:#333;margin:2px 0 4px;padding-left:10px;border-left:2px solid #999}
+#p-print .pq .box{border:1px solid #999;border-radius:6px;min-height:70px;padding:6px 8px;white-space:pre-wrap;font-size:11pt}
 
 @media (max-width:900px){
   .layout{grid-template-columns:1fr}
   .side{position:static;height:auto;padding:10px 12px;display:flex;gap:6px;overflow-x:auto}
-  .side a .s{display:none}
+  .side a .s,.side .grp{display:none}
   main{padding:18px 14px 60px}
-  .summary,.grid2,.lens2,.three,.branch .two{grid-template-columns:1fr}
-  .summary .know{border-right:0;border-bottom:1px solid var(--line2)}
+  .grid2,.three,.pguide,.prog{grid-template-columns:1fr}
   .hero{flex-direction:column;align-items:flex-start}
   .ev{grid-template-columns:1fr}
+  .prow{grid-template-columns:1fr}
 }
 @media print{
   body{background:#fff;font-size:12pt}
-  .top,.side,.pager,.noprint,.tabs,.summary{display:none!important}
+  .top,.side,.pager,.noprint{display:none!important}
   .layout{display:block} main{padding:0}
   .page{display:none!important}
-  .page.print{display:block!important;max-width:none}
-  .page.print .panel{display:block!important}
-  .card,.q{box-shadow:none;break-inside:avoid}
-  .modebar,.modehint,.q .whyd>summary{display:none!important}
-  .q textarea{display:block!important}
-  textarea{border:1px solid #999;min-height:90px;resize:none}
-  textarea::placeholder{color:transparent}
-  .qn,.chip,.callout{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .printonly{display:block!important;font-size:14pt;font-weight:700;margin:0 0 4px}
-  .ptitle{display:block!important;font-size:13pt;font-weight:700;margin:18px 0 4px;border-bottom:1px solid #999}
+  #p-print.print{display:block!important;max-width:none}
+  .chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-.ptitle{display:none}
 </style>
 </head>
 <body>
@@ -298,7 +301,11 @@ select{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;backgr
   <span class="who">__LABEL_HTML__</span>
   <span class="grow"></span>
   <span class="saved" id="saved">불러오는 중</span>
-  <button class="btn" id="btn-print" type="button">면담지 인쇄</button>
+  <span class="printmenu" id="printmenu"><button class="btn" id="btn-print" type="button">면담지 인쇄 ▾</button>
+    <span class="pop">
+      <button type="button" data-mode="need"><b>확인과 채우기 질문만</b><span>사실 확인, 빈 곳 채우기, 이전 기록과 잇기</span></button>
+      <button type="button" data-mode="all"><b>전체</b><span>더 풍성하게 하는 질문까지 모두</span></button>
+    </span></span>
   <button class="btn primary" id="btn-save" type="button">파일로 저장</button>
 </header>
 <div class="layout">
@@ -319,16 +326,16 @@ const RAW = JSON.parse(document.getElementById('raw-json').textContent);
 let S = JSON.parse(document.getElementById('init-state').textContent || '{}');
 
 /* ---------- 상태 ---------- */
-function blank(){return {answers:{},tasks:{},obs:{},assign:{},fix:{},extra:{},htype:null,year:'',attend:'',memo:'',savedAt:null};}
-S = Object.assign(blank(), S || {}); S.fix=S.fix||{}; S.extra=S.extra||{};
+function blank(){return {answers:{},tasks:{},obs:{},pick:{},memo:'',savedAt:null};}
+S = Object.assign(blank(), S || {});
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null'); if(l&&(!S.savedAt||(l.savedAt&&l.savedAt>S.savedAt))) S=Object.assign(blank(),l);}catch(e){}
-S.fix=S.fix||{}; S.extra=S.extra||{};
+S.pick=S.pick||{}; S.obs=S.obs||{}; S.answers=S.answers||{}; S.tasks=S.tasks||{};
 function hash(s){let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0;}return 'k'+(h>>>0).toString(36);}
 let timer=null;
 function persist(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}showSaved();refreshStatus();}
 function touch(){clearTimeout(timer);timer=setTimeout(persist,400);}
 function showSaved(){const el=document.getElementById('saved');if(!S.savedAt){el.textContent='아직 적은 내용 없음';return;}const d=new Date(S.savedAt);el.textContent='자동 저장됨 '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200);}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
 
 /* ---------- 도우미 ---------- */
 function h(tag,attrs,...kids){
@@ -343,7 +350,8 @@ function h(tag,attrs,...kids){
 }
 const arr=v=>Array.isArray(v)?v:[];
 const has=v=>v!=null&&String(v).trim()!=='';
-const TONE={'충분':'good','보강 필요':'mid','부족':'low','주의':'warn','충족':'good','절반':'mid','약함':'low','연결':'good','조건부':'mid','독립':'line','강함':'good','보통':'mid','매우 강함':'good','확정 후보':'good','잠재 후보':'mid','보완 우선':'low','확정 가능':'good','보강 필요 ':'mid'};
+const TONE={'충분':'good','보강 필요':'mid','부족':'low','주의':'low','연결':'good','조건부':'mid','독립':'line','강함':'good','보통':'mid','약함':'low','매우 강함':'good',
+  '지금도 매력적':'good','답이 오면 매력적':'mid','재료가 부족':'low'};
 const chip=(t,tone)=>h('span',{class:'chip '+(tone||TONE[t]||'line')},t||'');
 function fold(title,meta,body,open,plain){
   return h('details',{class:'fold'+(plain?' plain':''),open:open||null},
@@ -365,28 +373,16 @@ function evList(ev){
 }
 function shortSrc(s){s=String(s).replace(/^1학년\s*/,'');if(/^활동:/.test(s)){const a=actByName(s.slice(3).trim());return a?shortName(a):s.slice(3).trim();}return s;}
 function srcCount(ev){return new Set(arr(ev).map(x=>Array.isArray(x)?x[0]:x.src)).size;}
-const LINKED={};
-function textarea(value,oninput,ph,link){
+function textarea(value,oninput,ph){
   const t=h('textarea',{placeholder:ph||'',rows:3}); t.value=value||''; if(t.value) t.classList.add('filled');
-  if(link)(LINKED[link]=LINKED[link]||[]).push(t);
-  t.addEventListener('input',()=>{oninput(t.value);t.classList.toggle('filled',!!t.value.trim());autosize(t);
-    if(link) for(const o of LINKED[link]) if(o!==t){o.value=t.value;o.classList.toggle('filled',!!t.value.trim());const b=o.closest('.q');if(b) b.classList.toggle('done',!!t.value.trim());}
-    touch();});
+  t.addEventListener('input',()=>{oninput(t.value);t.classList.toggle('filled',!!t.value.trim());autosize(t);touch();});
   setTimeout(()=>autosize(t),0); return t;
 }
 function autosize(t){t.style.height='auto';t.style.height=Math.max(72,t.scrollHeight+4)+'px';}
 function actByName(n){return arr(D.acts).find(a=>a.name===n);}
 function shortName(a){return a.short||(a.name.length>16?a.name.slice(0,15)+'…':a.name);}
-function curAssign(area){const a=arr((D.select||{}).areas).find(x=>x.area===area)||{};const c=S.assign[area]||{};
-  return {main:c.main!==undefined?c.main:(a.main||''),sub:c.sub!==undefined?c.sub:(a.sub||''),def:a};}
-function roleOf(name){
-  for(const a of arr((D.select||{}).areas)){const c=curAssign(a.area);if(c.main===name) return a.area+' 중심';if(c.sub===name) return a.area+' 보조';}
-  for(const a of arr((D.select||{}).areas)) if(S.extra&&S.extra[a.area]===name) return a.area+' 짧게 넣기';
-  for(const a of arr((D.select||{}).areas)) if(arr(a.alt).includes(name)) return a.area+' 후보';
-  return '쓰지 않음';
-}
+const TABSTATE={};
 function tabs(items,render,key){
-  /* items:[{id,label,badge,done}] */
   const wrap=h('div');
   const bar=h('div',{class:'tabs'}); const panels=h('div');
   let cur=(TABSTATE[key]&&items.some(i=>i.id===TABSTATE[key]))?TABSTATE[key]:items[0].id;
@@ -394,86 +390,276 @@ function tabs(items,render,key){
   for(const it of items){
     const b=h('button',{type:'button',onclick:()=>sel(it.id)},it.label,has(it.badge)?h('span',{class:'bd'+(it.done?' done':'')},it.badge):null);
     btns[it.id]=b; bar.append(b);
-    const p=h('div',{class:'panel'},h('div',{class:'ptitle'},it.label),render(it)); pans[it.id]=p; panels.append(p);
+    const p=h('div',{class:'panel'},render(it)); pans[it.id]=p; panels.append(p);
   }
   function sel(id){cur=id;TABSTATE[key]=id;for(const k in btns){btns[k].classList.toggle('on',k===id);pans[k].classList.toggle('on',k===id);}
     setTimeout(()=>pans[id].querySelectorAll('textarea').forEach(autosize),0);}
-  sel(cur); wrap.append(bar,panels); wrap.select=sel; return wrap;
-}
-const TABSTATE={};
-function summary(know,todo){
-  return h('div',{class:'summary'},
-    h('div',{class:'know'},h('div',{class:'lbl'},'이 단계에서 알 수 있는 것'),h('ul',null,know.map(k=>h('li',null,k)))),
-    h('div',{class:'todo'},h('div',{class:'lbl'},'담임이 할 일'),
-      typeof todo==='string'?h('p',{class:'only'},todo):h('ul',null,todo.map((t,i)=>h('li',null,h('span',{class:'n'},i+1),t)))));
+  sel(cur); wrap.append(bar,panels); wrap.btns=btns; return wrap;
 }
 function pagehead(step,title,desc){return h('div',{class:'pagehead'},h('span',{class:'step'},step),h('h1',null,title),desc?h('p',null,desc):null);}
 
-/* ---------- 질문 집계 ---------- */
-function allQuestions(){const qs=[],seen=new Set();
-  for(const p of arr(D.polish)) for(const r of arr(p.rows)) if(has(r.q)&&!seen.has(r.q)){seen.add(r.q);qs.push({q:r.q,target:p.target});}
-  for(const d of arr(D.decision)) if(has(d.q)&&!seen.has(d.q)){seen.add(d.q);qs.push({q:d.q,target:'배정을 가르는 질문'});}
-  for(const o of arr(D.outq)) if(has(o.q)&&!seen.has(o.q)){seen.add(o.q);qs.push({q:o.q,target:'활동 밖 질문'});}
-  return qs;}
-const answered=q=>has(S.answers[hash(q)]);
-const taskDone=t=>has(S.tasks[hash(t)]);
-function counts(){const qs=allQuestions(),ts=arr(D.tasks);return {qa:qs.filter(x=>answered(x.q)).length,qn:qs.length,ta:ts.filter(t=>taskDone(t.text)).length,tn:ts.length};}
+/* ---------- 질문 ---------- */
+const PURPOSES=['사실 확인','빈 곳 채우기','이전 기록과 잇기','더 풍성하게'];
+const PCLS={'사실 확인':'p1','빈 곳 채우기':'p2','이전 기록과 잇기':'p3','더 풍성하게':'p4'};
+const PGUIDE={
+  '사실 확인':{when:'원문만으로는 실제로 한 일인지, 학생 본인이 한 일인지 분명하지 않을 때 묻습니다.',then:'확인되어야 초안에 쓸 수 있습니다. 답이 없으면 그 내용은 초안에서 단정하지 않습니다.'},
+  '빈 곳 채우기':{when:'초안에 꼭 있어야 할 장면이 기록에 없을 때 묻습니다. 어디서 막혔는지, 왜 그렇게 판단했는지 같은 것입니다.',then:'답이 오면 초안에 새 장면이 생깁니다.'},
+  '이전 기록과 잇기':{when:'1학년 기록과 이어질 수 있지만, 그 계기가 기록에 없을 때 묻습니다.',then:'학생이 계기를 구체적으로 말하면 이전 기록과 이어 씁니다. 아니면 이 활동만으로 씁니다.'},
+  '더 풍성하게':{when:'이미 좋은 장면을 더 깊고 구체적으로 만들 수 있을 때 묻습니다.',then:'시간이 모자라면 건너뛰어도 초안은 나옵니다.'}};
+const NEED=new Set(['사실 확인','빈 곳 채우기','이전 기록과 잇기']);
+const rowText=r=>has(r.q)?r.q:r.task;
+const rowDone=r=>has(r.q)?has(S.answers[hash(r.q)]):has(S.tasks[hash(r.task)]);
+const rowVal=r=>has(r.q)?S.answers[hash(r.q)]:S.tasks[hash(r.task)];
+function rowsOf(a){const rs=arr(a.questions).slice();return rs.map((r,i)=>[r,i]).sort((x,y)=>(PURPOSES.indexOf(x[0].purpose)-PURPOSES.indexOf(y[0].purpose))||(x[1]-y[1])).map(x=>x[0]);}
+function counts(){let qa=0,qn=0,ta=0,tn=0;
+  for(const a of arr(D.acts)) for(const r of arr(a.questions)){ if(has(r.q)){qn++;if(rowDone(r))qa++;} else {tn++;if(rowDone(r))ta++;} }
+  return {qa,qn,ta,tn};}
+function actCount(a){const rs=arr(a.questions);return {d:rs.filter(rowDone).length,n:rs.length};}
+
+/* ---------- 활동 고르기 상태 ---------- */
+const AREAS=['진로','자율'];
+const AREA_HINT={'진로':'진로역량과 학업역량이 드러나는 활동이 어울립니다.','자율':'학교생활 속 문제를 풀거나 공동체와 닿는 활동이 어울립니다.'};
+function pickOf(area,name){return (S.pick[area]||{})[name]||'';}
+function areaState(area){const p=S.pick[area]||{},names=arr(D.acts).map(a=>a.name);
+  const mains=names.filter(n=>p[n]==='main'),withs=names.filter(n=>p[n]==='with'),outs=names.filter(n=>p[n]==='out');
+  return {mains,withs,outs,chosen:mains.length>0};}
+function setPick(area,name,v){S.pick[area]=S.pick[area]||{};
+  if(S.pick[area][name]===v){delete S.pick[area][name];}
+  else{ if(v==='main') for(const n in S.pick[area]) if(S.pick[area][n]==='main') delete S.pick[area][n];
+    S.pick[area][name]=v; }
+  persist();}
+function conflicts(){const a=areaState('진로'),b=areaState('자율');const A=new Set([...a.mains,...a.withs]);return [...b.mains,...b.withs].filter(n=>A.has(n));}
+function fitsArea(a,area){return a.fit===area||a.fit==='둘 다';}
 
 /* ---------- 페이지 목록 ---------- */
 const PAGES=[
-  {id:'overview',num:'★',title:'한눈에 보기',sub:()=>'먼저 읽기'},
-  {id:'records',num:'1',title:'기존 기록 살피기',sub:()=>'읽기만'},
-  {id:'acts',num:'2',title:'2학년 활동 살피기',sub:()=>'읽기만'},
-  {id:'select',num:'3',title:'활동 선정',sub:()=>'잠정안, 바꿔도 됨'},
-  {id:'polish',num:'4',title:'면담 준비',sub:()=>{const c=counts();return '답 '+c.qa+'/'+c.qn+', 과제 '+c.ta+'/'+c.tn;}},
-  {id:'request',num:'5',title:'초안 요청',sub:()=>'복사해서 붙여넣기'},
-  {id:'criteria',num:'?',title:'평가 기준표',sub:()=>'판정 근거 참고'},
-  {id:'raw',num:'≡',title:'원문 보기',sub:()=>'필요할 때'}
+  {id:'overview',num:'1',title:'한눈에 보기',sub:()=>'먼저 읽기'},
+  {id:'acts',num:'2',title:'활동별 판단과 질문',sub:()=>{const c=counts();return '답 '+c.qa+'/'+c.qn+(c.tn?', 과제 '+c.ta+'/'+c.tn:'');}},
+  {id:'homeroom',num:'3',title:'행특 방향',sub:()=>'읽기만'},
+  {id:'request',num:'4',title:'활동 고르고 초안 요청',sub:()=>AREAS.map(x=>x+' '+(areaState(x).chosen?'고름':'맡김')).join(', ')},
+  {grp:'근거 참고'},
+  {id:'records',num:'·',title:'기존 기록 자세히',sub:()=>'이어지는 기록의 근거',ref:true},
+  {id:'criteria',num:'·',title:'평가 기준표',sub:()=>'판단의 기준',ref:true},
+  {id:'raw',num:'·',title:'원문 보기',sub:()=>'받은 기록 그대로',ref:true}
 ];
-function pager(i){const pv=PAGES[i-1],nx=PAGES[i+1];
+const NAV=PAGES.filter(p=>p.id);
+function pager(id){const i=NAV.findIndex(p=>p.id===id);const pv=NAV[i-1],nx=NAV[i+1];
   return h('div',{class:'pager'},pv?h('button',{class:'btn',type:'button',onclick:()=>go(pv.id)},'← '+pv.title):h('span'),nx?h('button',{class:'btn primary',type:'button',onclick:()=>go(nx.id)},nx.title+' →'):h('span'));}
 
-/* ---------- 한눈에 보기 ---------- */
+/* ---------- 1. 한눈에 보기 ---------- */
 function pageOverview(){
-  const o=D.overview||{},sel=D.select||{},c=counts();
+  const o=D.overview||{},c=counts();
   const p=h('section',{class:'page',id:'p-overview'});
-  p.append(pagehead('한눈에 보기','이 학생의 기록은 어디로 흐르고 있나',null));
+  p.append(pagehead('1. 한눈에 보기','이 학생, 올해 기록에 무엇이 필요한가',null));
   p.append(h('div',{class:'card'},h('div',{class:'hero'},
-    h('div',{class:'verdict'+(o.verdict==='X'?' x':'')},h('b',null,o.verdict==='X'?'X':'O'),h('span',null,o.verdict==='X'?'물줄기 없음':'물줄기 있음')),
-    h('div',null,h('div',{class:'headline'},o.headline||''),has(o.strongest)?h('div',{class:'muted'},'가장 강한 물줄기  ',h('b',{style:'color:var(--ink)'},o.strongest)):null))));
-  p.append(summary([
-    h('span',null,'물줄기 ',h('b',null,arr(D.flows).length+'개'),': ',arr(D.flows).map(f=>f.id+'('+f.strength+')').join(', ')),
-    h('span',null,'올해 필요한 방향 ',h('b',null,arr(D.hypotheses).length+'가지'),'를 세워 활동에 대 보았습니다'),
-    h('span',null,'활동 ',h('b',null,arr(D.acts).length+'개'),' 가운데 진로·자율에 넣을 활동을 잠정 배정했습니다')
-  ],[
-    h('span',null,h('b',null,'④ 면담 준비'),'에서 ',h('b',null,'배정을 가르는 질문'),'(파란 테두리)부터 묻고 답을 적습니다'),
-    h('span',null,'학생에게 ',h('b',null,'보완 과제 '+c.tn+'개'),'를 안내하고 결과를 적습니다'),
-    h('span',null,h('b',null,'⑤ 초안 요청'),'에서 요청문을 복사해 대화에 붙여넣습니다')
-  ]));
-  p.append(h('h2',{class:'sec'},'올해 영역 배정',h('span',{class:'tag'},'면담 전 잠정안입니다. 면담 뒤 다시 정합니다')));
-  const rows=arr(sel.areas).map(a=>{const cu=curAssign(a.area);const ma=actByName(cu.main),su=actByName(cu.sub);
-    const ex=actByName(S.extra[a.area]);
-    return h('tr',null,h('td',{class:'nw'},h('b',null,a.area),S.fix[a.area]?h('div',null,chip('담임이 정함','blue')):null),h('td',null,ma?shortName(ma):'—',' ',ma&&cu.main===a.main?chip(a.mainGroup):null),
-      h('td',null,su?shortName(su):'—',' ',su&&cu.sub===a.sub?chip(a.subGroup):null,ex?h('div',{class:'small muted'},'짧게 넣기: '+shortName(ex)):null));});
-  const ht=arr(sel.htypes).find(x=>x.name===S.htype)||arr(sel.htypes).find(x=>x.rec);
-  rows.push(h('tr',null,h('td',null,h('b',null,'행특')),h('td',{colspan:2},ht?[chip(ht.kind+'형','blue'),ht.name]:'—')));
-  p.append(h('div',{class:'card'},h('div',{class:'tblwrap'},h('table',{class:'tbl'},h('thead',null,h('tr',null,h('th',null,'영역'),h('th',null,'중심 활동'),h('th',null,'보조 활동'))),h('tbody',null,rows)))));
-  p.append(h('h2',{class:'sec'},'물줄기',h('span',{class:'tag'},'근거는 ① 기존 기록 살피기')));
-  p.append(h('div',{class:'card'},h('div',{class:'tblwrap'},h('table',{class:'tbl'},h('tbody',null,arr(D.flows).map(f=>h('tr',{class:'click',onclick:()=>go('records')},
-    h('td',{class:'nw'},h('b',{style:'color:var(--accent)'},f.id)),h('td',null,h('b',null,f.name),has(f.scope)?h('div',{class:'small muted'},f.scope):null),
-    h('td',{class:'nw'},chip(f.type,'blue'),chip(f.strength)))))))));
-  p.append(pager(0)); return p;
+    h('div',{class:'verdict'+(o.verdict==='X'?' x':'')},h('b',null,o.verdict==='X'?'X':'O'),h('span',null,o.verdict==='X'?'이어지는 기록\n없음':'이어지는 기록\n있음')),
+    h('div',null,h('div',{class:'k'},'이 학생을 한 문장으로'),h('div',{class:'headline'},o.headline||'')))));
+  p.append(h('h2',{class:'sec'},'1학년부터 이어지는 기록',h('span',{class:'tag'},'근거는 \'기존 기록 자세히\'에 있습니다')));
+  p.append(h('div',{class:'card'},h('ul',{class:'dots'},arr(o.flow).map(x=>h('li',null,x)))));
+  if(arr(D.hypotheses).length){
+    p.append(h('h2',{class:'sec'},'올해 기록에 필요한 것'));
+    p.append(h('div',{class:'card'},arr(D.hypotheses).map(x=>h('div',{class:'need'},h('div',{class:'nt'},x.text),
+      has(x.fill)?h('div',{class:'nf'},h('b',null,'이런 활동이 오면 채워집니다'),x.fill):null))));
+  }
+  p.append(h('h2',{class:'sec'},'활동별 한 줄 판단',h('span',{class:'tag'},'줄을 누르면 그 활동으로 갑니다')));
+  p.append(h('div',{class:'card'},h('div',{class:'tblwrap'},h('table',{class:'tbl'},
+    h('thead',null,h('tr',null,h('th',null,'활동'),h('th',null,'지금 모습'),h('th',null,'어울리는 영역'),h('th',null,'질문'))),
+    h('tbody',null,arr(D.acts).map(a=>{const v=a.view||{},k=actCount(a);
+      return h('tr',{class:'click',onclick:()=>go('acts','a'+hash(a.name))},
+        h('td',null,h('b',null,shortName(a)),has(a.src)?h('span',{class:'sub'},a.src):null),
+        h('td',null,chip(v.verdict)),
+        h('td',{class:'nw'},a.fit||''),
+        h('td',{class:'nw'},k.n?(k.d+' / '+k.n+' 답함'):'없음'));}))))));
+  p.append(h('h2',{class:'sec'},'할 일'));
+  const pct=(x,n)=>n?Math.round(x*100/n):0;
+  p.append(h('div',{class:'prog'},
+    h('div',null,h('div',{class:'pl'},'면담 질문'),h('div',{class:'pv'},c.qa+' / '+c.qn),h('div',{class:'bar'},h('i',{style:'width:'+pct(c.qa,c.qn)+'%'}))),
+    h('div',null,h('div',{class:'pl'},'보완 과제'),h('div',{class:'pv'},c.tn?(c.ta+' / '+c.tn):'없음'),h('div',{class:'bar'},h('i',{style:'width:'+pct(c.ta,c.tn)+'%'})))));
+  p.append(h('div',{class:'card'},h('ul',{class:'todo'},
+      h('li',null,h('span',{class:'n'},'1'),h('b',null,'2. 활동별 판단과 질문'),'에서 활동마다 \'이 활동, 이렇게 보입니다\'를 읽습니다.'),
+      h('li',null,h('span',{class:'n'},'2'),'학생에게 질문을 묻고 답을 칸에 적습니다. 보완 과제는 학생에게 안내하고, 결과가 오면 적습니다. 종이로 쓰려면 위의 \'면담지 인쇄\'를 누릅니다.'),
+      h('li',null,h('span',{class:'n'},'3'),h('b',null,'4. 활동 고르고 초안 요청'),'에서 영역마다 쓸 활동을 고릅니다. 고르지 않으면 Claude가 답을 읽고 고릅니다. 요청문을 복사해 대화에 붙여넣습니다.')),
+    h('div',{class:'btnrow'},h('button',{class:'btn primary',type:'button',onclick:()=>go('acts')},'질문 보러 가기'),h('button',{class:'btn',type:'button',onclick:()=>go('request')},'활동 고르고 초안 요청'))));
+  p.append(pager('overview')); return p;
 }
 
-/* ---------- ① 기존 기록 ---------- */
+/* ---------- 2. 활동별 판단과 질문 ---------- */
+function linkPart(a){const lk=a.link||{};
+  if(lk.verdict==='연결') return h('div',{class:'vl'},h('span',{class:'k good'},'이전 기록과 이어집니다'),lk.plain||lk.diff||'');
+  if(lk.verdict==='조건부') return h('div',{class:'vl'},h('span',{class:'k mid'},'학생에게 물어 확인되면 이전 기록과 이어 쓸 수 있습니다'),lk.plain||'');
+  if(lk.verdict==='독립') return h('div',{class:'vl'},h('span',{class:'k line'},'이전 기록과는 따로 서는 활동입니다'),lk.plain||lk.diff||'');
+  return null;}
+function qBlock(r,num){
+  const isQ=has(r.q),txt=rowText(r),k=hash(txt);
+  const b=h('div',{class:'q'+(isQ?'':' task')+(rowDone(r)?' done':'')},
+    h('div',{class:'qt'},h('span',{class:'qn'},num),h('span',null,isQ?null:chip('보완 과제','mid'),txt)),
+    h('div',{class:'why'},h('span',{class:'wl'},isQ?'왜 묻나':'왜 하나'),r.intent||'',
+      has(r.std)?h('details',null,h('summary',null,'관련 대학 기준 ▾'),h('div',null,r.std)):null),
+    h('div',{class:'ans-lbl'},isQ?'학생의 답':'해 온 결과'),
+    textarea(isQ?S.answers[k]:S.tasks[k],v=>{if(isQ)S.answers[k]=v;else S.tasks[k]=v;b.classList.toggle('done',!!v.trim());},isQ?'학생의 답을 적습니다':'학생이 해 온 결과를 적습니다'));
+  return b;
+}
+function actPanel(a){
+  const v=a.view||{};
+  const box=h('div',{class:'card'});
+  box.append(h('div',{class:'acthead'},h('div',{class:'grow'},h('div',{class:'src'},a.src||''),h('h3',null,a.name),
+    h('div',null,chip(v.verdict),has(a.fit)?chip('어울리는 영역: '+a.fit,'blue'):null))));
+  box.append(h('div',{class:'viewbox'},h('div',{class:'vh'},'이 활동, 이렇게 보입니다'),h('div',{class:'vt'},v.text||''),linkPart(a)));
+  const easy=h('div',{class:'blk'},h('div',{class:'bt'},'쉽게 이해하기'));
+  if(has(a.one)) easy.append(h('p',{class:'lead'},a.one));
+  if(has(a.start)) easy.append(h('p',null,h('b',null,'시작  '),a.start));
+  if(arr(a.did).length) easy.append(h('ol',{class:'stepsx'},arr(a.did).map(d=>h('li',null,h('b',null,d[0]),h('span',null,d[1])))));
+  if(has(a.result)) easy.append(h('div',{class:'callout blue'},h('span',{class:'ct'},'결과와 그 뜻'),a.result));
+  if(has(a.turn)) easy.append(h('div',{class:'callout good'},h('span',{class:'ct'},'막혔다가 바꾼 것'),a.turn));
+  box.append(easy);
+  const rows=rowsOf(a);
+  if(rows.length){
+    box.append(h('div',{class:'blk',style:'margin-top:24px'},h('div',{class:'bt'},'학생에게 물을 것'),
+      h('p',{class:'small muted',style:'margin:0'},'목적별로 묶었습니다. 앞의 묶음일수록 먼저 묻습니다.')));
+    let n=0;
+    for(const pu of PURPOSES){const rs=rows.filter(r=>r.purpose===pu); if(!rs.length) continue;
+      box.append(h('div',{class:'pgroup'},chip(pu,PCLS[pu]),h('span',{class:'pc'},PGUIDE[pu].then)));
+      for(const r of rs){n++;box.append(qBlock(r,n));}}
+  }
+  if(arr(a.avoid).length) box.append(h('div',{class:'callout low',style:'margin-top:18px'},h('span',{class:'ct'},'기재요령상 쓸 수 없는 것'),h('ul',null,arr(a.avoid).map(x=>h('li',null,x)))));
+  box.append(h('div',{class:'q',style:'margin-top:18px'},h('div',{class:'qt'},h('span',{class:'qn',style:'background:var(--faint)'},'✎'),h('span',null,'담임이 본 것',h('span',{class:'small muted',style:'font-weight:400;margin-left:8px'},'직접 보거나 들은 것이 있으면 적습니다'))),
+    textarea(S.obs[a.name],x=>{S.obs[a.name]=x;},'없으면 비워 둡니다')));
+  const more=[];
+  if(arr(a.eval).length){const MK={'✓':'y','△':'m','✗':'n'};
+    more.push(fold('평가요소 대조표',arr(a.eval).map(e=>e.item.replace(/^\S+\s/,'')+' '+e.level).join(', '),[
+      h('p',{class:'small muted',style:'margin:8px 0 4px'},'항목마다 대학 기준을 이루는 요소를 이 활동의 장면과 하나씩 맞대 보았습니다. 위의 \'이렇게 보입니다\'는 이 대조의 결론입니다.'),
+      h('div',{class:'legend'},h('span',null,h('b',{style:'color:var(--good)'},'✓'),' 원문에 있음'),h('span',null,h('b',{style:'color:var(--mid)'},'△'),' 일부만 있음'),h('span',null,h('b',{style:'color:var(--low)'},'✗'),' 없음')),
+      arr(a.eval).map(e=>h('div',{class:'evi'},h('div',{class:'eh'},h('span',null,e.item),chip(e.level)),
+        has(e.std)?h('div',{class:'std'},h('b',null,'대학 기준'),e.std):null,
+        arr(e.parts).map(pt=>h('div',{class:'pt'},h('span',{class:'mk '+(MK[pt[1]]||'')},pt[1]),h('span',{class:'pc'},pt[0]),h('span',null,pt[2]))),
+        has(e.so)?h('div',{class:'so'},h('b',null,'그래서'),e.so):null))]));}
+  const lk=a.link||{};
+  if(lk.verdict==='연결'||lk.verdict==='조건부') more.push(fold('이전 기록과 맞대 본 세 칸',lk.type||'',h('div',{class:'three'},h('div',null,h('b',null,'이전 기록'),lk.prev||'—'),h('div',null,h('b',null,'올해 원문'),lk.now||'—'),h('div',null,h('b',null,'이어진 것, 달라진 것'),lk.diff||'—'))));
+  if(arr(a.glos).length) more.push(fold('용어 풀이',arr(a.glos).length+'개',h('div',{class:'tblwrap'},h('table',{class:'tbl'},h('tbody',null,arr(a.glos).map(g=>h('tr',null,h('td',{class:'nw'},h('b',null,g[0])),h('td',null,g[1]))))))));
+  const raw=RAW.acts&&RAW.acts[a.name]; if(raw) more.push(fold('학생이 쓴 원문','',h('div',{class:'raw'},raw)));
+  box.append(h('div',{style:'margin-top:18px'},more));
+  return box;
+}
+function purposeGuide(){
+  return h('div',{class:'pguide'},PURPOSES.map((pu,i)=>h('div',{class:PCLS[pu]},h('div',{class:'pn'},h('i',null,String(i+1)),pu),
+    h('div',{class:'pw'},PGUIDE[pu].when),h('div',{class:'pw',style:'margin-top:3px'},h('b',null,'답이 오면'),PGUIDE[pu].then))));
+}
+function pageActs(){
+  const p=h('section',{class:'page',id:'p-acts'});
+  p.append(pagehead('2. 활동별 판단과 질문','활동이 어떻게 보이는지 알고, 학생에게 묻기','탭을 하나씩 넘깁니다. 맨 위 \'이 활동, 이렇게 보입니다\'를 먼저 읽고, 아래 질문을 학생에게 묻고 답을 적습니다. 적은 내용은 자동 저장됩니다.'));
+  p.append(h('h2',{class:'sec',style:'margin-top:6px'},'질문은 네 가지 목적으로 냈습니다',h('span',{class:'tag'},'초안에 도움이 되는 질문만 냈습니다')));
+  p.append(purposeGuide());
+  p.append(h('p',{class:'pnote'},'질문마다 \'왜 묻나\'에 무엇을 알아내려는지, 답이 오면 초안에 무엇이 생기는지 적어 두었습니다.'));
+  const items=arr(D.acts).map(a=>{const k=actCount(a);return {id:'a'+hash(a.name),label:shortName(a),a,badge:k.n?(k.d+'/'+k.n):'',done:k.n&&k.d===k.n};});
+  if(items.length) p.append(tabs(items,it=>actPanel(it.a),'acts'));
+  if(arr(D.bottomUp).length) p.append(fold('여러 활동에서 함께 보이는 강점',arr(D.bottomUp).length+'가지',arr(D.bottomUp).map(b=>h('div',{style:'margin:10px 0'},h('h3',null,b.name),has(b.why)?h('p',{class:'small'},b.why):null,fold('근거',srcCount(b.ev)+'곳',evList(b.ev),false,true)))));
+  p.append(pager('acts')); return p;
+}
+
+/* ---------- 3. 행특 방향 ---------- */
+function pageHomeroom(){
+  const r=D.homeroom||{};
+  const p=h('section',{class:'page',id:'p-homeroom'});
+  p.append(pagehead('3. 행특 방향','학생 전체의 컨셉과 흐름, 방향','행특 초안은 이 브리핑에서 쓰지 않습니다. 담임이 행특을 쓸 때 참고할 방향만 담았습니다. 읽기만 하면 됩니다.'));
+  p.append(h('div',{class:'card'},h('div',{class:'hero'},h('div',null,h('div',{class:'k'},'학생 전체의 컨셉'),h('div',{class:'headline'},r.concept||'')))));
+  if(has(r.flow)) p.append(h('h2',{class:'sec'},'1학년부터 지금까지의 흐름'),h('div',{class:'card'},h('p',{style:'margin:0;font-size:16.5px;line-height:1.8'},r.flow)));
+  if(arr(r.directions).length){
+    p.append(h('h2',{class:'sec'},'행특에서 살릴 수 있는 방향',h('span',{class:'tag'},'근거가 센 순서입니다')));
+    arr(r.directions).forEach((x,i)=>p.append(h('div',{class:'card'},h('h3',{style:'font-size:18px'},h('span',{style:'color:var(--accent);margin-right:8px'},String(i+1)),x.name),
+      h('p',{style:'margin:0 0 4px'},x.why||''),arr(x.ev).length?fold('근거 보기',srcCount(x.ev)+'곳',evList(x.ev),false,true):null)));
+  }
+  p.append(pager('homeroom')); return p;
+}
+
+/* ---------- 4. 활동 고르고 초안 요청 ---------- */
+function buildRequest(){
+  const L=[],o=D.overview||{};
+  L.push('['+LABEL+' 담임 영역 초안 요청 자료, 2판]');
+  L.push('lego의 references/draft.md 1절과 2절을 따라, 이 자료의 사실만으로 자율과 진로 초안을 쓰고 문장별 근거표를 붙여 주세요. 행특 초안은 쓰지 않습니다. 답이 비어 있는 질문의 내용은 단정하지 말고 확인할 것으로 남깁니다. 초안을 내기 전에 제출 전 검독을 하고 scripts/review_draft.py를 통과한 본문을 냅니다.');
+  L.push('','■ 영역별 활동');
+  const role={};const addRole=(n,r)=>{(role[n]=role[n]||[]).push(r);};
+  for(const area of AREAS){const st=areaState(area);
+    if(st.chosen){
+      L.push(area+': [담임이 고름, 그대로 따를 것] 중심 = '+st.mains.join(', ')+' / 함께 = '+(st.withs.length?st.withs.join(', '):'(없음)'));
+      st.mains.forEach(n=>addRole(n,area+' 중심'));st.withs.forEach(n=>addRole(n,area+' 함께'));
+    }else{
+      const other=AREAS.filter(x=>x!==area).map(areaState).filter(o=>o.chosen).flatMap(o=>o.mains);
+      const cand=arr(D.acts).map(a=>a.name).filter(n=>!st.outs.includes(n)&&(!other.includes(n)||st.withs.includes(n)));
+      L.push(area+': [Claude가 고름, 답을 모두 읽고 이 영역에 가장 좋은 조합을 골라 방향과 컨셉에서 이유를 밝힐 것] 후보 = '+(cand.length?cand.join(', '):'(없음)')+(st.withs.length?' / 꼭 넣기 = '+st.withs.join(', '):'')+(st.outs.length?' / 빼기 = '+st.outs.join(', '):''));
+      cand.forEach(n=>addRole(n,area+(st.withs.includes(n)?' 꼭 넣기':' 후보')));
+    }}
+  const cf=conflicts(); if(cf.length) L.push('주의: 담임이 두 영역에 모두 넣은 활동이 있습니다('+cf.join(', ')+'). 그대로 따르되, 같은 장면이 두 영역에 겹치지 않게 나눠 씁니다.');
+  L.push('','■ 학생 모습');
+  if(has(o.headline)) L.push('한 줄: '+o.headline);
+  if(arr(D.hypotheses).length){L.push('올해 기록에 필요한 것:');for(const x of arr(D.hypotheses)) L.push('- '+x.text+(has(x.fill)?' (이런 활동이 오면 채워짐: '+x.fill+')':''));}
+  L.push('','■ 이어지는 기록 (참고)');for(const x of arr(o.flow)) L.push('- '+x);
+  const unans=[],out=[];
+  for(const a of arr(D.acts)){
+    if(!role[a.name]){out.push(a.name);continue;}
+    const v=a.view||{},lk=a.link||{};
+    L.push('','■ 활동: '+a.name);
+    L.push('이 요청에서: '+role[a.name].join(', ')+' / 어울리는 영역: '+(a.fit||'—'));
+    if(has(a.src)) L.push('프로그램: '+a.src);
+    L.push('이렇게 보입니다: ['+(v.verdict||'')+'] '+(v.text||''));
+    if(has(lk.verdict)){L.push('연결: '+lk.verdict+(has(lk.type)?' ('+lk.type+')':''));
+      if(has(lk.prev)) L.push('  이전 기록: '+lk.prev); if(has(lk.diff)) L.push('  이어진 것, 달라진 것: '+lk.diff); if(has(lk.plain)) L.push('  설명: '+lk.plain);}
+    const ev=arr(a.eval).map(e=>e.item+' '+e.level); if(ev.length) L.push('평가요소 판정: '+ev.join(', '));
+    L.push('학생 원문:',(RAW.acts&&RAW.acts[a.name])||'(원문 없음)');
+    const qa=[];
+    for(const r of rowsOf(a)){const val=rowVal(r);
+      if(has(r.q)) qa.push('- ['+r.purpose+'] 질문: '+r.q+'\n  답: '+(has(val)?String(val).trim():'(답 없음)')+'\n  의도: '+(r.intent||''));
+      else qa.push('- ['+r.purpose+'] 보완 과제: '+r.task+'\n  결과: '+(has(val)?String(val).trim():'(결과 없음)')+'\n  의도: '+(r.intent||''));
+      if(!has(val)) unans.push('- ['+shortName(a)+', '+r.purpose+'] '+rowText(r));}
+    if(qa.length) L.push('면담과 보완:',qa.join('\n'));
+    if(has(S.obs[a.name])) L.push('담임이 본 것: '+S.obs[a.name].trim());
+    if(arr(a.avoid).length) L.push('기재요령상 쓸 수 없는 것: '+arr(a.avoid).join(' / '));
+  }
+  if(out.length) L.push('','■ 이번 요청에서 쓰지 않는 활동',out.join(', '));
+  if(unans.length) L.push('','■ 아직 답이 없는 것',unans.join('\n'));
+  if(has(S.memo)) L.push('','■ 담임 메모',S.memo.trim());
+  return L.join('\n');
+}
+function pickRow(area,a){
+  const cur=pickOf(area,a.name),k=actCount(a),v=a.view||{};
+  const seg=h('span',{class:'seg'},[['main','중심'],['with','함께 쓰기'],['out','빼기']].map(([val,lab])=>
+    h('button',{type:'button',class:val+(cur===val?' on':''),onclick:()=>{setPick(area,a.name,val);rerender();}},lab)));
+  return h('div',{class:'prow'},h('div',null,h('div',{class:'pnm'},shortName(a)),
+    h('div',{class:'pmeta'},chip(v.verdict),fitsArea(a,area)?chip('이 영역에 어울림','blue'):null,'질문 '+k.d+'/'+k.n+' 답함')),seg);
+}
+let rerender=()=>{};
+function pageRequest(){
+  const p=h('section',{class:'page',id:'p-request'});
+  p.append(pagehead('4. 활동 고르고 초안 요청','답을 본 뒤 쓸 활동을 고르고, 초안을 요청합니다','영역마다 활동을 \'중심\', \'함께 쓰기\', \'빼기\'로 고릅니다. 다시 누르면 고른 것이 풀립니다. 중심을 고르지 않은 영역은 Claude가 답을 모두 읽고 고른 뒤 이유를 밝힙니다.'));
+  const body=h('div'); p.append(body);
+  const pre=h('div',{class:'pre'});
+  rerender=()=>{body.innerHTML='';const c=counts();
+    body.append(h('div',{class:'prog'},
+      h('div',null,h('div',{class:'pl'},'면담 질문'),h('div',{class:'pv'},c.qa+' / '+c.qn)),
+      h('div',null,h('div',{class:'pl'},'보완 과제'),h('div',{class:'pv'},c.tn?(c.ta+' / '+c.tn):'없음'))));
+    if(c.qa<c.qn||c.ta<c.tn) body.append(h('p',{class:'small muted',style:'margin:0 0 14px'},'답이 없는 질문이 있어도 보낼 수 있습니다. 그 내용은 초안에서 단정하지 않고 확인할 것으로 남습니다.'));
+    for(const area of AREAS){const st=areaState(area);
+      const acts=arr(D.acts).slice().sort((x,y)=>(fitsArea(y,area)?1:0)-(fitsArea(x,area)?1:0));
+      body.append(h('div',{class:'card area'},h('div',{class:'ah'},h('h3',null,area),chip(st.chosen?'담임이 고름':'Claude에게 맡김',st.chosen?'blue':'line')),
+        h('p',{class:'small muted',style:'margin:0 0 4px'},AREA_HINT[area]),
+        acts.map(a=>pickRow(area,a)),
+        h('div',{class:'astate'+(st.chosen?' chosen':'')},st.chosen?('중심 '+st.mains.map(n=>shortName(actByName(n))).join(', ')+(st.withs.length?', 함께 쓰기 '+st.withs.map(n=>shortName(actByName(n))).join(', '):'')+'. 이대로 씁니다.')
+          :('중심을 고르지 않았습니다. 초안을 쓸 때 Claude가 '+(st.outs.length?'뺀 활동과 ':'')+'다른 영역의 중심 활동을 제외하고, 답을 모두 읽고 가장 좋은 조합을 고른 뒤 이유를 밝힙니다.'+(st.withs.length?' \'함께 쓰기\'로 고른 활동은 꼭 넣습니다.':'')))));}
+    const cf=conflicts();
+    if(cf.length) body.append(h('div',{class:'callout mid'},h('span',{class:'ct'},'같은 활동을 두 영역에 모두 넣었습니다'),cf.map(n=>shortName(actByName(n))).join(', ')+'. 그대로 두어도 되지만, 같은 장면이 두 영역에 겹쳐 보일 수 있습니다. 초안에서는 장면을 나눠 씁니다.'));
+    pre.textContent=buildRequest();refreshStatus();};
+  p.append(h('div',{class:'card'},h('h3',null,'담임 메모 (선택)'),textarea(S.memo,v=>{S.memo=v;pre.textContent=buildRequest();},'초안에 바라는 점이 있으면 적습니다')));
+  p.append(h('div',{class:'card',style:'text-align:center;padding:30px 24px'},h('button',{class:'btn primary big',type:'button',onclick:()=>copy(buildRequest())},'초안 요청문 복사'),
+    h('p',{class:'small muted',style:'margin:12px 0 0'},'복사한 뒤, 이 스킬을 쓰는 대화창에 붙여넣어 보내면 진로와 자율 초안을 받습니다.')));
+  p.append(fold('요청문 미리 보기','',pre));
+  p.addEventListener('refresh',()=>rerender()); rerender();
+  p.append(pager('request')); return p;
+}
+
+/* ---------- 근거: 기존 기록 자세히 ---------- */
 function pageRecords(){
   const p=h('section',{class:'page',id:'p-records'});
-  p.append(pagehead('① 기존 기록 살피기','이미 쓰인 기록이 말해 주는 것','1학년 기록 전체와 2학년 교과세특만 읽은 진단입니다. 2학년 활동은 아직 보지 않았습니다.'));
-  const know=arr(D.recKnow).length?arr(D.recKnow):[
-    h('span',null,'가장 강한 물줄기는 ',h('b',null,arr(D.flows)[0]?arr(D.flows)[0].name:'—')),
-    h('span',null,'그래서 올해 필요한 방향 ',h('b',null,arr(D.hypotheses).length+'가지'),': ',arr(D.hypotheses).map(x=>x.text).join(' / '))];
-  p.append(summary(know,'읽기만 하면 됩니다. 물줄기마다 맨 아래 \'2학년 활동에서 볼 것\'이 다음 단계와 이어지는 부분입니다.'));
-  p.append(h('h2',{class:'sec'},'물줄기',h('span',{class:'tag'},'서로 다른 과목·영역에서 되풀이되는 모습')));
+  p.append(pagehead('근거 참고','기존 기록 자세히','1학년 기록 전체와 2학년 교과세특만 읽고 낸 분석입니다. 한눈에 보기의 \'이어지는 기록\'과 \'올해 기록에 필요한 것\'이 여기서 나왔습니다. 필요할 때만 봅니다.'));
+  p.append(h('h2',{class:'sec'},'이어지는 기록',h('span',{class:'tag'},'서로 다른 과목이나 영역에서 되풀이되는 모습')));
   for(const f of arr(D.flows)){
     const rows=[];
     if(has(f.plain)) rows.push(h('b',null,'무엇이 되풀이되나'),h('div',null,f.plain));
@@ -481,339 +667,40 @@ function pageRecords(){
     if(has(f.y2)) rows.push(h('b',null,'2학년 교과세특'),h('div',null,f.y2));
     if(has(f.deepen)) rows.push(h('b',null,'어떻게 달라졌나'),h('div',null,f.deepen));
     p.append(h('div',{class:'card',style:'padding:18px 22px'},
-      h('div',{style:'display:flex;gap:12px;align-items:flex-start'},h('span',{style:'flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700'},f.id),
-        h('div',{style:'flex:1;min-width:0'},h('h3',{style:'margin:2px 0 4px'},f.name),h('div',null,chip(f.type,'blue'),chip(f.strength),has(f.scope)?chip(f.scope,'line'):null))),
+      h('h3',{style:'margin:2px 0 4px'},f.name),h('div',null,chip(f.type,'blue'),chip(f.strength),has(f.scope)?chip(f.scope,'line'):null),
       rows.length?h('div',{class:'frow'},rows):null,
       has(f.look)?h('div',{class:'look'},h('span',{class:'ct'},'2학년 활동에서 볼 것'),f.look):null,
       fold('근거 원문 펼치기','기록 '+srcCount(f.ev)+'곳',evList(f.ev),false,true)));
   }
-  p.append(h('h2',{class:'sec'},'다섯 가지 눈으로 보기',h('span',{class:'tag'},'같은 기록을 다섯 방향에서 다시 읽기')));
-  p.append(h('div',{class:'card'},tabs(arr(D.lenses).map((l,i)=>({id:'l'+i,label:l.name,l})),it=>{const l=it.l;return [
-    has(l.see)?h('div',{class:'see'},h('b',null,'이 눈이 보는 것  '),l.see):(has(l.q)?h('div',{class:'see'},h('b',null,'이 눈이 보는 것  '),l.q):null),
-    has(l.plain)?h('p',{style:'font-size:17px;font-weight:700;margin:4px 0 10px'},l.plain):null,
-    arr(l.now).length?h('div',{class:'blk'},h('div',{class:'bt'},'이 학생에게 보이는 것'),h('ul',null,arr(l.now).map(x=>h('li',{style:'margin:6px 0'},x)))):null,
-    has(l.diag)?h('div',{class:'callout mid'},h('span',{class:'ct'},'진단'),l.diag):null,
-    (has(l.look)||has(l.add))?h('div',{class:'look'},h('span',{class:'ct'},'2학년 활동에서 볼 것'),l.look||l.add):null,
-    arr(l.stages).length?fold('단계별로 나눈 기록 보기',arr(l.stages).length+'단계',h('div',{class:'tblwrap'},h('table',{class:'tbl'},h('tbody',null,arr(l.stages).map(s=>h('tr',null,h('td',{class:'nw'},h('b',null,s[0])),h('td',null,s[1])))))),false,true):null];},'lens')));
+  if(arr(D.hypotheses).length){
+    p.append(h('h2',{class:'sec'},'올해 기록에 필요한 것의 근거'));
+    for(const x of arr(D.hypotheses)) p.append(h('div',{class:'card'},h('h3',null,x.text),
+      fold('받치는 기록','기록 '+srcCount(x.support)+'곳',evList(x.support),false,true)));
+  }
+  if(arr(D.lenses).length){
+    p.append(h('h2',{class:'sec'},'다섯 관점으로 본 기록',h('span',{class:'tag'},'같은 기록을 다섯 방향에서 다시 읽었습니다')));
+    p.append(h('div',{class:'card'},tabs(arr(D.lenses).map((l,i)=>({id:'l'+i,label:l.name,l})),it=>{const l=it.l;return [
+      has(l.see)?h('div',{class:'see'},h('b',null,'이 관점이 보는 것  '),l.see):null,
+      has(l.plain)?h('p',{style:'font-size:17px;font-weight:700;margin:4px 0 10px'},l.plain):null,
+      arr(l.now).length?h('div',{class:'blk'},h('div',{class:'bt'},'이 학생에게 보이는 것'),h('ul',null,arr(l.now).map(x=>h('li',{style:'margin:6px 0'},x)))):null,
+      has(l.diag)?h('div',{class:'callout mid'},h('span',{class:'ct'},'진단'),l.diag):null,
+      has(l.look)?h('div',{class:'look'},h('span',{class:'ct'},'2학년 활동에서 볼 것'),l.look):null,
+      arr(l.stages).length?fold('단계별로 나눈 기록 보기',arr(l.stages).length+'단계',h('div',{class:'tblwrap'},h('table',{class:'tbl'},h('tbody',null,arr(l.stages).map(s=>h('tr',null,h('td',{class:'nw'},h('b',null,s[0])),h('td',null,s[1])))))),false,true):null];},'lens')));
+  }
   if(arr(D.competency).length){
     p.append(h('h2',{class:'sec'},'세 역량'));
     p.append(h('div',{class:'card'},h('div',{class:'tblwrap'},h('table',{class:'tbl'},h('tbody',null,arr(D.competency).map(c=>h('tr',null,h('td',{class:'nw'},h('b',null,c.name)),h('td',{class:'nw'},chip(c.state)),h('td',{class:'small'},c.why))))))));
   }
-  p.append(h('h2',{class:'sec'},'올해 필요한 방향 (가설)',h('span',{class:'tag'},'2학년 활동을 이 방향에 대 봅니다')));
-  for(const x of arr(D.hypotheses)){
-    p.append(h('div',{class:'card'},h('div',{style:'margin-bottom:6px'},chip(x.id,'blue'),h('span',{class:'small muted'},x.from||'')),
-      h('h3',{style:'font-size:18px'},x.text),
-      has(x.fill)?h('div',{class:'callout blue'},h('span',{class:'ct'},'이런 활동이 오면 채워집니다'),x.fill):null,
-      fold('왜 이렇게 보았나','받치는 기록 '+srcCount(x.support)+'곳',[
-        h('div',{class:'blk',style:'margin:8px 0 4px'},h('div',{class:'bt'},'이 가설을 받치는 기록'),evList(x.support)),
-        has(x.counter)?h('div',{class:'callout'},h('span',{class:'ct'},'혹시 틀렸을 가능성은? (반대로 읽힐 기록을 찾아본 결과)'),
-          h('div',{class:'small muted',style:'margin-bottom:4px'},'가설을 세운 뒤, 가설과 어긋나는 기록이 없는지 다시 찾아보았습니다. 어긋나는 기록이 있으면 가설의 범위를 좁혔습니다.'),x.counter):null],false,true)));
-  }
-  p.append(pager(1)); return p;
-}
-
-/* ---------- ② 2학년 활동 ---------- */
-function actPanel(a){
-  const lk=a.link||{}, role=roleOf(a.name);
-  const box=h('div',{class:'card'});
-  box.append(h('div',{class:'acthead'},h('div',{class:'grow'},h('div',{class:'src'},a.src||''),h('h3',null,a.name),
-    h('div',null,chip(role,role==='쓰지 않음'?'line':'blue'),has(lk.verdict)?chip('이전 기록과 '+lk.verdict,TONE[lk.verdict]):null))));
-  box.append(h('div',{class:'lead'},a.one||''));
-  const easy=h('div',{class:'blk'},h('div',{class:'bt'},'쉽게 이해하기'));
-  if(has(a.start)) easy.append(h('p',null,h('b',null,'시작  '),a.start));
-  if(arr(a.did).length) easy.append(h('ol',{class:'stepsx'},arr(a.did).map(d=>h('li',null,h('b',null,d[0]),h('span',null,d[1])))));
-  if(has(a.result)) easy.append(h('div',{class:'callout blue'},h('span',{class:'ct'},'결과와 그 뜻'),a.result));
-  if(has(a.turn)) easy.append(h('div',{class:'callout good'},h('span',{class:'ct'},'막혔다가 바꾼 것'),a.turn));
-  box.append(easy);
-  if(arr(a.unknown).length) box.append(h('div',{class:'callout mid'},h('span',{class:'ct'},'아직 모르는 것',h('span',{style:'font-weight:400;margin-left:8px'},'④ 면담에서 확인합니다')),h('ul',null,arr(a.unknown).map(x=>h('li',null,x)))));
-  if(arr(a.eval).length){
-    const MK={'✓':'y','△':'m','✗':'n'};
-    box.append(h('div',{class:'blk',style:'margin-top:18px'},h('div',{class:'bt'},'평가요소에 비춰 보면'),
-      h('p',{class:'small muted',style:'margin:0 0 4px'},'항목마다 대학 기준을 이루는 요소를 이 활동의 장면과 하나씩 맞대 보았습니다.'),
-      h('div',{class:'legend'},h('span',null,h('b',{style:'color:var(--good)'},'✓'),' 원문에 있음'),h('span',null,h('b',{style:'color:var(--mid)'},'△'),' 일부만 있음'),h('span',null,h('b',{style:'color:var(--low)'},'✗'),' 없음')),
-      arr(a.eval).map(e=>h('div',{class:'evi'},
-        h('div',{class:'eh'},h('span',null,e.item),chip(e.level)),
-        has(e.std)?h('div',{class:'std'},h('b',null,'대학 기준'),e.std):null,
-        arr(e.parts).length?arr(e.parts).map(pt=>h('div',{class:'pt'},h('span',{class:'mk '+(MK[pt[1]]||'')},pt[1]),h('span',{class:'pc'},pt[0]),h('span',null,pt[2]))):(has(e.scene)?h('div',{class:'small'},e.scene):null),
-        has(e.so)?h('div',{class:'so'},h('b',null,'그래서'),e.so):null)),
-      h('p',{style:'margin:10px 0 0'},h('button',{class:'btn',type:'button',onclick:()=>go('criteria')},'평가 기준표 전체 보기'))));
-  }
-  if(has(a.tip)) box.append(h('div',{class:'callout blue'},h('span',{class:'ct'},'이 활동의 쓸모'),a.tip));
-  const more=[];
-  if(has(lk.verdict)) more.push(fold('이전 기록과의 연결',lk.verdict+(has(lk.type)?', '+lk.type:''),
-    lk.verdict==='독립'?h('p',null,lk.diff||''):h('div',{class:'three'},h('div',null,h('b',null,'이전 기록'),lk.prev||'—'),h('div',null,h('b',null,'올해 원문'),lk.now||'—'),h('div',null,h('b',null,'이어진 것 / 달라진 것'),lk.diff||'—'))));
-  if(arr(a.hyp).length) more.push(fold('가설에 대 보면',arr(a.hyp).map(x=>x.h+' '+x.fit).join(', '),h('div',null,arr(a.hyp).map(x=>h('p',null,chip(x.h,'blue'),chip(x.fit),x.how)))));
-  if(arr(a.glos).length) more.push(fold('용어 풀이',arr(a.glos).length+'개',h('div',{class:'tblwrap'},h('table',{class:'tbl'},h('tbody',null,arr(a.glos).map(g=>h('tr',null,h('td',{class:'nw'},h('b',null,g[0])),h('td',null,g[1]))))))));
-  const raw=RAW.acts&&RAW.acts[a.name]; if(raw) more.push(fold('학생이 쓴 원문','',h('div',{class:'raw'},raw)));
-  box.append(h('div',{style:'margin-top:16px'},more));
-  return box;
-}
-function pageActs(){
-  const p=h('section',{class:'page',id:'p-acts'});
-  p.append(pagehead('② 2학년 활동 살피기','올해 활동, 쉽게 이해하고 평가요소에 대 보기','활동을 직접 보지 못했어도 이해할 수 있게 풀었습니다.'));
-  const sumRows=arr(D.acts).map(a=>{const lk=a.link||{};const strong=arr(a.eval).filter(e=>e.level==='충분').map(e=>e.item.replace(/^\S+\s/,''));
-    return h('span',null,h('b',null,shortName(a)),' ',chip(roleOf(a.name),'blue'),h('span',{style:'display:block;font-size:14.5px;color:var(--ink2)'},strong.length?'충분: '+strong.join(', '):'충분한 항목 없음, 면담으로 채웁니다'));});
-  p.append(summary(sumRows,'활동을 골라 \'쉽게 이해하기\'와 \'아직 모르는 것\'만 읽어도 충분합니다. 아직 모르는 것은 ④에서 질문으로 묻습니다.'));
-  const items=arr(D.acts).map(a=>({id:hash(a.name),label:shortName(a),a}));
-  if(arr(D.bottomUp).length||arr(D.merge).length) items.push({id:'common',label:'공통점과 합치기',common:true});
-  p.append(tabs(items,it=>{
-    if(!it.common) return actPanel(it.a);
-    const out=[];
-    if(arr(D.bottomUp).length){out.push(h('h2',{class:'sec',style:'margin-top:4px'},'가설을 덮고 활동만 보았을 때'));
-      for(const b of arr(D.bottomUp)) out.push(h('div',{class:'card'},h('h3',null,b.name),has(b.why)?h('p',{class:'small'},b.why):null,fold('근거',srcCount(b.ev)+'곳',evList(b.ev),false,true)));}
-    if(arr(D.merge).length){out.push(h('h2',{class:'sec'},'합쳐 보기',h('span',{class:'tag'},'③으로 넘기는 것')));
-      out.push(h('div',{class:'card'},h('div',{class:'tblwrap'},h('table',{class:'tbl'},h('tbody',null,arr(D.merge).map(m=>h('tr',null,h('td',{class:'nw'},h('b',null,m.what)),h('td',null,m.content,h('div',{class:'small muted'},m.acts)),h('td',{class:'nw'},chip(m.state)))))))));}
-    return out;},'acts'));
-  p.append(pager(2)); return p;
-}
-
-/* ---------- ③ 활동 선정 ---------- */
-function decOf(t){return arr(D.decision).find(d=>d.q===t||d.task===t);}
-function decDone(d){return has(d.q)?answered(d.q):taskDone(d.task);}
-function branchBox(d,showStatus){
-  const val=has(d.q)?S.answers[hash(d.q)]:S.tasks[hash(d.task)];
-  const isQ=has(d.q);
-  const side2=(cls,key,txt)=>{const s=String(txt||''),i=s.indexOf('→');
-    return h('div',{class:'side2 '+cls},h('span',{class:'k'},key),i<0?s:[s.slice(0,i).trim(),h('span',{class:'res'},'→ '+s.slice(i+1).trim())]);};
-  return h('div',{class:'branch'},h('div',{class:'bh'},isQ?'배정을 가르는 질문':'배정을 가르는 보완 과제',has(d.area)?chip(d.area,'blue'):null),
-    showStatus?h('div',{class:'bq'},d.q||d.task):null,
-    h('div',{class:'two'},side2('y',isQ?'이런 답이면':'해 오면',d.ifYes),side2('n',isQ?'답이 없거나 이런 답이면':'못 하면',d.ifNo)),
-    showStatus?h('div',{class:'st'},has(val)?['적은 답: ',h('b',{style:'color:var(--ink)'},String(val).trim())]:'아직 답이 없습니다. ④ 면담 준비에서 적습니다.'):null);
-}
-function pageSelect(){
-  const sel=D.select||{};
-  const p=h('section',{class:'page',id:'p-select'});
-  p.append(pagehead('③ 활동 선정 (잠정)','어느 활동을 어느 영역에 쓸까','면담 전에 세운 잠정안입니다. 자율과 진로는 각각 1,500바이트라 중심 활동 하나와 보조 활동 하나가 알맞습니다.'));
-  p.append(summary(arr(sel.areas).map(a=>{const cu=curAssign(a.area);const m=actByName(cu.main),s2=actByName(cu.sub);
-      return h('span',null,h('b',null,a.area),'  ',m?shortName(m):'—',' + ',s2?shortName(s2):'—',S.fix[a.area]?h('b',{style:'color:var(--accent)'},'  (담임이 정함)'):'  (잠정)');}).concat([h('span',null,h('b',null,'행특'),'  ',(arr(sel.htypes).find(x=>x.name===S.htype)||arr(sel.htypes).find(x=>x.rec)||{}).name||'—')]),
-    ['면담 답이 모이면 초안 단계에서 영역마다 가장 좋은 조합을 다시 고릅니다. 그대로 두어도 됩니다','담임이 직접 정하고 싶을 때만 카드 아래 \'직접 바꾸기\'를 엽니다','파란 테두리 상자는 배정을 가르는 질문이나 과제입니다. 해 오면 / 못 하면에 따라 배정이 바뀝니다']));
-  const opts=['(쓰지 않음)'].concat(arr(D.acts).map(a=>a.name));
-  for(const a of arr(sel.areas)){
-    S.assign[a.area]=S.assign[a.area]||{}; const cur=S.assign[a.area];
-    const fx=h('input',{type:'checkbox'}); fx.checked=!!S.fix[a.area];
-    const pickBox=h('div',{class:'pick'});
-    const drawPick=()=>{pickBox.innerHTML='';const cu=curAssign(a.area);
-      for(const [lbl,nm,grp,def] of [['중심',cu.main,a.mainGroup,a.main],['보조',cu.sub,a.subGroup,a.sub]]){const x=actByName(nm);
-        pickBox.append(h('span',{class:'role'},lbl),h('div',{class:'nm'},x?shortName(x):'(없음)',' ',x&&nm===def&&has(grp)?chip(grp):null,x&&nm!==def?chip('담임이 바꿈','blue'):null,x?h('span',{class:'full'},x.name):null));}};
-    drawPick();
-    fx.addEventListener('change',()=>{S.fix[a.area]=fx.checked;touch();});
-    const mk=(f,def)=>{const s2=h('select',null,opts.map(o=>h('option',{value:o==='(쓰지 않음)'?'':o},o)));s2.value=(cur[f]!==undefined?cur[f]:(def||''));s2.addEventListener('change',()=>{cur[f]=s2.value;S.fix[a.area]=true;fx.checked=true;drawPick();touch();});return s2;};
-    const ex=h('select',null,opts.map(o=>h('option',{value:o==='(쓰지 않음)'?'':o},o==='(쓰지 않음)'?'(없음)':o))); ex.value=S.extra[a.area]||'';
-    ex.addEventListener('change',()=>{S.extra[a.area]=ex.value;touch();});
-    const decs=arr(D.decision).filter(d=>d.area===a.area);
-    const altNames=arr(a.alt).map(n=>{const x=actByName(n);return x?shortName(x):n;});
-    const extraInfo=[];
-    if(arr(a.alt).length) extraInfo.push(h('div',{style:'margin:4px 0 10px'},h('span',{class:'lbl2'},'교체 후보'),altNames.join(', ')));
-    if(has(a.link)) extraInfo.push(h('div',{style:'margin:4px 0 4px'},h('span',{class:'lbl2'},'이전 기록과의 연결'),a.link));
-    p.append(h('div',{class:'card'},h('h3',{style:'font-size:20px;margin-bottom:12px'},a.area,' ',h('span',{class:'small muted',style:'font-weight:400'},'1,500바이트')),
-      pickBox,
-      has(a.concept)?h('div',{class:'callout blue'},h('span',{class:'ct'},'이렇게 씁니다'),a.concept):null,
-      decs.map(d=>branchBox(d,true)),
-      extraInfo.length?fold('교체 후보와 이전 기록과의 연결',altNames.length?'교체 후보 '+altNames.length+'개':'',extraInfo,false,true):null,
-      fold('직접 바꾸기',S.fix[a.area]?'담임이 정함':'필요할 때만',[
-        h('div',{class:'assign'},h('label',null,'중심'),h('div',null,mk('main',a.main)),h('label',null,'보조'),h('div',null,mk('sub',a.sub))),
-        h('label',{style:'display:flex;gap:8px;align-items:center;font-weight:700;margin-top:12px'},fx,'이대로 정함'),
-        h('p',{class:'small muted',style:'margin:2px 0 14px 24px'},'표시하면 초안이 배정을 다시 고르지 않고 그대로 따릅니다.'),
-        h('div',{style:'font-weight:700'},'이 활동도 짧게 넣기'),h('div',{style:'margin-top:6px'},ex),
-        h('p',{class:'small muted',style:'margin:4px 0 0'},'학생이 꼭 넣고 싶어 할 때만 고릅니다. 확인된 사실만 한두 문장으로 쓰고, 다른 활동 분량이 조금 줄어듭니다.')],false,true)));
-  }
-  if(arr(sel.unused).length){p.append(h('h2',{class:'sec'},'이번에 쓰지 않는 활동'));p.append(h('div',{class:'card'},arr(sel.unused).map(u=>h('p',{style:'margin:0 0 10px'},h('span',{class:'lbl2',style:'font-size:15px'},u[0]),u[1]))));}
-  if(arr(sel.htypes).length){
-    p.append(h('h2',{class:'sec'},'행특 갈래',h('span',{class:'tag'},'900바이트, 하나를 고릅니다')));
-    const rec=arr(sel.htypes).find(x=>x.rec), chosen=S.htype||(rec&&rec.name);
-    for(const t of arr(sel.htypes)){
-      const r=h('input',{type:'radio',name:'htype'}); r.checked=(chosen===t.name);
-      const box=h('label',{class:'radio'+(r.checked?' sel':'')},r,h('div',null,h('div',null,chip(t.kind+'형','blue'),t.rec?chip('추천','good'):null),
-        h('h3',{style:'margin:6px 0 4px'},t.name),has(t.why)?h('p',{class:'small'},t.why):null,fold('근거 보기',srcCount(t.ev)+'곳',evList(t.ev),false,true)));
-      r.addEventListener('change',()=>{S.htype=t.name;document.querySelectorAll('.radio').forEach(x=>x.classList.remove('sel'));box.classList.add('sel');touch();});
-      p.append(box);
-    }
-  }
-  p.append(pager(3)); return p;
-}
-
-/* ---------- ④ 면담 준비 ---------- */
-function whyBox(label,w){
-  /* w: {gap, rs, tags:[[이름표, 글]]} */
-  if(!w) return null; const tags=arr(w.tags).filter(x=>has(x[1]));
-  if(!has(w.gap)&&!has(w.rs)&&!tags.length) return null;
-  return h('details',{class:'whyd',open:POLVIEW()==='prep'?true:null},h('summary',null,label+' 보기 ▾'),
-    h('div',{class:'why'},h('span',{class:'wl'},label),has(w.gap)?h('span',{class:'gap'},w.gap):null,has(w.rs)?h('span',{class:'rs'},w.rs):null,
-      tags.map(x=>h('span',{class:/오면/.test(x[0])?'gn':'sd'},h('b',null,x[0]),x[1]))));
-}
-function rowWhy(r,gainLabel){return {gap:has(r.gap)?r.gap:r.what,rs:has(r.gap)?r.why:r.basis,tags:[['대학 기준',r.std],[gainLabel,r.gain]]};}
-function qBlock(q,num,w,whyLabel){
-  const k=hash(q);
-  const dc=decOf(q);
-  const b=h('div',{class:'q'+(dc?' key':'')+(answered(q)?' done':'')},h('div',{class:'qt'},h('span',{class:'qn'},num),h('span',null,q)),
-    whyBox(whyLabel||'왜 묻나',w),
-    h('div',{class:'ans-lbl'},'학생의 답'),
-    textarea(S.answers[k],v=>{S.answers[k]=v;b.classList.toggle('done',!!v.trim());},'학생의 답을 적습니다','a'+k),
-    dc?branchBox(dc,false):null);
-  return b;
-}
-function taskBlock(t,num,w,whyLabel){
-  const k=hash(t);
-  const dc=decOf(t);
-  const b=h('div',{class:'q task'+(dc?' key':'')+(taskDone(t)?' done':'')},h('div',{class:'qt'},h('span',{class:'qn'},num),h('span',null,chip('보완 과제','mid'),t)),
-    whyBox(whyLabel||'왜 하나',w),
-    h('div',{class:'ans-lbl'},'해 온 결과'),
-    textarea(S.tasks[k],v=>{S.tasks[k]=v;b.classList.toggle('done',!!v.trim());},'학생이 해 온 결과를 적습니다','t'+k),
-    dc?branchBox(dc,false):null);
-  return b;
-}
-let VIEW=null;
-const POLVIEW=()=>{if(!VIEW){try{VIEW=localStorage.getItem(KEY+':view');}catch(e){}}return VIEW==='talk'?'talk':'prep';};
-function pagePolish(){
-  const p=h('section',{class:'page',id:'p-polish'});
-  p.append(h('div',{class:'printonly'},LABEL+' 면담지'));
-  p.append(pagehead('④ 면담 준비','학생에게 묻고, 답을 적기','탭을 하나씩 넘기며 질문을 묻고 답을 적습니다. 적은 내용은 자동 저장됩니다.'));
-  p.classList.add('mode-'+POLVIEW());
-  const c=counts();
-  p.append(summary([
-    h('span',null,'질문 ',h('b',null,c.qn+'개'),' 가운데 ',h('b',null,c.qa+'개'),' 답함'),
-    h('span',null,'보완 과제 ',h('b',null,c.tn+'개'),' 가운데 ',h('b',null,c.ta+'개'),' 결과 받음'),
-    h('span',null,'질문마다 \'왜 묻나\'에 빠진 것과 대학 기준을 적어 두었습니다')
-  ],[h('span',null,h('b',null,'파란 테두리'),'가 붙은 질문(배정을 가르는 질문)부터 묻습니다. '+arr(D.decision).map(d=>{const t=arr(D.polish).find(p2=>arr(p2.rows).some(r=>(has(d.q)&&r.q===d.q)||(has(d.task)&&r.task===d.task)));const a=t&&actByName(t.target);return a?shortName(a)+' 탭':'';}).filter((x,i,arr2)=>x&&arr2.indexOf(x)===i).join(', ')+'에 있습니다'),'면담 전에는 \'준비 보기\'로 이유를 읽고, 면담할 때는 \'면담 보기\'로 바꿔 답을 적습니다','보완 과제를 학생에게 안내하고, 결과가 오면 적습니다','다 되면 ⑤ 초안 요청으로 갑니다']));
-  const setView=v=>{VIEW=v;try{localStorage.setItem(KEY+':view',v);}catch(e){}p.classList.remove('mode-prep','mode-talk');p.classList.add('mode-'+v);
-    mb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
-    p.querySelectorAll('.whyd').forEach(d=>{d.open=(v==='prep');});
-    hint.textContent=v==='prep'?'질문과 그 이유를 이어서 읽습니다. 답칸은 숨겨 두었습니다(적은 답은 보입니다).':'질문과 답칸만 보입니다. 이유가 필요하면 질문 아래 \'왜 묻나 보기\'를 누릅니다.';
-    setTimeout(()=>p.querySelectorAll('textarea').forEach(autosize),0);};
-  const mb=h('div',{class:'modebar noprint'},h('button',{type:'button','data-v':'prep',onclick:()=>setView('prep')},'준비 보기'),h('button',{type:'button','data-v':'talk',onclick:()=>setView('talk')},'면담 보기'));
-  const hint=h('p',{class:'modehint noprint'});
-  p.append(mb,hint);
-  mb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===POLVIEW()));
-  hint.textContent=POLVIEW()==='prep'?'질문과 그 이유를 이어서 읽습니다. 답칸은 숨겨 두었습니다(적은 답은 보입니다).':'질문과 답칸만 보입니다. 이유가 필요하면 질문 아래 \'왜 묻나 보기\'를 누릅니다.';
-  const items=[];
-  const inPol=d=>arr(D.polish).some(p2=>arr(p2.rows).some(r=>(has(d.q)&&r.q===d.q)||(has(d.task)&&r.task===d.task)));
-  const orphan=arr(D.decision).filter(d=>!inPol(d)&&has(d.q));
-  if(orphan.length) items.push({id:'dec',label:'배정을 가르는 질문',qs:orphan.map(d=>d.q)});
-  for(const pol of arr(D.polish)){
-    const a=actByName(pol.target); const qs=arr(pol.rows).filter(r=>has(r.q)).map(r=>r.q);
-    items.push({id:hash(pol.target),label:a?shortName(a):pol.target,pol,qs,ts:arr(pol.rows).filter(r=>has(r.task)).map(r=>r.task)});
-  }
-  if(arr(D.outq).length) items.push({id:'outq',label:'활동 밖 질문',qs:arr(D.outq).map(o=>o.q)});
-  items.push({id:'tasks',label:'보완 과제 모음',ts:arr(D.tasks).map(t=>t.text)});
-  items.push({id:'year',label:'한 해 관찰·출결'});
-  for(const it of items){const qa=arr(it.qs).filter(answered).length+arr(it.ts).filter(taskDone).length,qn=arr(it.qs).length+arr(it.ts).length;if(qn){it.badge=qa+'/'+qn;it.done=qa===qn;}}
-  p.append(tabs(items,it=>{
-    if(it.id==='dec') return arr(D.decision).filter(d=>!inPol(d)&&has(d.q)).map((d,i)=>qBlock(d.q,i+1,{gap:d.decides},'이 답으로 정해지는 것'));
-    if(it.id==='outq') return [h('p',{class:'small muted'},'활동 기록에 없는 학교생활을 묻습니다. 답은 주로 행특과 자율에 쓰입니다.'),
-      arr(D.outq).map((o,i)=>qBlock(o.q,i+1,{gap:o.why,tags:[['출발점',o.from]]},'답이 쓰이는 곳'))];
-    if(it.id==='tasks') return [h('p',{class:'small muted'},'학생에게 이 순서로 안내합니다. 결과만 적어 오게 합니다(서술형 문장을 써 오게 하지 않습니다).'),
-      arr(D.tasks).map((t,i)=>taskBlock(t.text,i+1,{gap:t.fills,tags:[['영역',t.area]]},'채워지는 것'))];
-    if(it.id==='year') return h('div',{class:'card'},h('h3',null,'한 해 동안 본 모습'),h('p',{class:'small muted'},'학급에서 맡은 일, 친구들과의 일처럼 담임이 직접 본 장면을 적습니다. 행특에 쓰입니다.'),
-      textarea(S.year,v=>{S.year=v;},'예: 학급 회의에서 의견이 갈릴 때 …'),h('h3',{style:'margin-top:18px'},'출결 확인'),h('p',{class:'small muted'},'출결은 공동체역량의 핵심 근거입니다. 특이 사항이 있으면 적습니다.'),
-      textarea(S.attend,v=>{S.attend=v;},'예: 개근 / 질병 결석 2일(사유 명확)'));
-    const pol=it.pol; const out=[];
-    const a=actByName(pol.target);
-    out.push(h('div',{class:'card',style:'padding:16px 20px'},h('div',{class:'small muted'},pol.role||''),h('h3',{style:'margin:2px 0 8px'},a?a.name:pol.target),
-      arr(pol.enough).length?h('div',{class:'enough-card'},h('div',{style:'font-weight:700;color:var(--good);margin:6px 0 6px;font-size:14.5px'},'이미 충분한 것',h('span',{style:'font-weight:400;color:var(--muted);margin-left:8px'},'그대로 씁니다')),
-        h('ul',{style:'margin:0;padding-left:20px'},arr(pol.enough).map(e=>h('li',{style:'margin:5px 0;font-size:15px'},e[0],h('div',null,chip(e[1],'good')))))):null));
-    let n=0;
-    for(const [kind,title] of [['다듬기','다듬으면 좋아질 것'],['더하기','비어 있어 더할 것']]){
-      const rows=arr(pol.rows).filter(r=>r.kind===kind); if(!rows.length) continue;
-      out.push(h('h2',{class:'sec',style:'margin-top:22px'},title));
-      for(const r of rows){n++;
-        out.push(has(r.q)?qBlock(r.q,n,rowWhy(r,'답이 오면')):taskBlock(r.task,n,rowWhy(r,'결과가 오면')));}
-    }
-    if(arr(pol.avoid).length) out.push(h('div',{class:'callout low'},h('span',{class:'ct'},'초안에 쓰지 말 것'),h('ul',null,arr(pol.avoid).map(x=>h('li',null,x)))));
-    out.push(h('div',{class:'q obs'},h('div',{class:'qt'},h('span',{class:'qn',style:'background:var(--faint)'},'✎'),h('span',null,'담임 관찰')),
-      textarea(S.obs[pol.target],v=>{S.obs[pol.target]=v;},'직접 보거나 들은 것이 있으면 적습니다 (없으면 비워 둡니다)')));
-    return out;},'polish'));
-  p.append(pager(4)); return p;
-}
-
-/* ---------- ⑤ 초안 요청 ---------- */
-function buildRequest(){
-  const L=[],sel=D.select||{};
-  L.push('['+LABEL+' 담임 영역 초안 요청 자료]');
-  L.push('lego의 references/draft.md 1·2절을 따라, 이 자료의 사실만으로 자율·진로·행특 초안과 문장별 근거표를 써 주세요. 답이 비어 있는 질문의 내용은 단정하지 말고 확인할 것으로 남깁니다. 초안을 내기 전에 제출 전 검독을 하고 scripts/review_draft.py를 통과한 본문을 냅니다.');
-  L.push('','■ 영역 배정');
-  const used=[];
-  const altUse=[];
-  for(const a of arr(sel.areas)){const cu=curAssign(a.area);
-    const fixed=!!S.fix[a.area];
-    L.push(a.area+': 중심 = '+(cu.main||'(없음)')+' / 보조 = '+(cu.sub||'(없음)')+(fixed?'  [담임이 정함 · 그대로 따를 것]':'  [잠정안 · 아래 답을 모두 읽고 이 영역에 가장 좋은 조합을 다시 고를 것]'));
-    if(!fixed&&has(a.concept)) L.push('  잠정 방향: '+a.concept);
-    if(!fixed) for(const d of arr(D.decision).filter(d=>d.area===a.area)){
-      const v=has(d.q)?S.answers[hash(d.q)]:S.tasks[hash(d.task)];
-      L.push('  갈림길 '+(has(d.q)?'질문: '+d.q:'보완 과제: '+d.task)+'\n    답: '+(has(v)?String(v).trim():'(없음)')+'\n    ✓ '+(d.ifYes||'')+'\n    ✗ '+(d.ifNo||''));}
-    if(!fixed) for(const n of arr(a.alt)) if(n!==cu.main&&n!==cu.sub) altUse.push([n,a.area+' 교체 후보']);
-    if(cu.main) used.push([cu.main,a.area+' 중심']); if(cu.sub) used.push([cu.sub,a.area+' 보조']);
-    const ex=S.extra[a.area]; if(has(ex)&&ex!==cu.main&&ex!==cu.sub){L.push('  추가: '+ex+'  [담임이 추가함 · 확인된 사실만 한두 문장으로]');altUse.push([ex,a.area+' 추가(짧게)']);}}
-  for(const x of altUse){const k=used.findIndex(u=>u[0]===x[0]); if(k<0) used.push(x); else if(/추가/.test(x[1])) used[k]=[x[0],used[k][1]+', '+x[1]];}
-  const ht=arr(sel.htypes).find(x=>x.name===S.htype)||arr(sel.htypes).find(x=>x.rec);
-  L.push('행특 갈래: '+(ht?ht.kind+'형 · '+ht.name+(S.htype?' (담임 선택)':' (추천안 그대로)'):'(근거가 가장 센 갈래로)'));
-  for(const [name,role] of used){
-    const a=actByName(name); if(!a) continue; const lk=a.link||{};
-    L.push('','■ 활동: '+name+' ('+role+')');
-    if(has(a.src)) L.push('프로그램: '+a.src);
-    if(has(lk.verdict)) L.push('연결 판정: '+lk.verdict+(has(lk.type)?' ('+lk.type+')':'')+(has(lk.prev)?' / 이전 기록: '+lk.prev:'')+(has(lk.diff)?' / '+lk.diff:''));
-    const ev=arr(a.eval).map(e=>e.item+' '+e.level); if(ev.length) L.push('평가요소 판정: '+ev.join(', '));
-    L.push('학생 원문:',(RAW.acts&&RAW.acts[name])||'(원문 없음)');
-    const pol=arr(D.polish).find(x=>x.target===name);
-    if(pol){
-      if(arr(pol.enough).length) L.push('이미 충분한 것: '+arr(pol.enough).map(e=>e[0]+'('+e[1]+')').join(' / '));
-      const qa=[];
-      for(const r of arr(pol.rows)){
-        const bs=[r.gap,r.why,r.std?'('+r.std+')':'',r.basis].filter(has).join(' ');
-        if(has(r.q)) qa.push('- 질문: '+r.q+'\n  답: '+(answered(r.q)?S.answers[hash(r.q)].trim():'(답 없음)')+(has(bs)?'\n  평가요소 근거: '+bs:''));
-        if(has(r.task)) qa.push('- 보완 과제: '+r.task+'\n  결과: '+(taskDone(r.task)?S.tasks[hash(r.task)].trim():'(결과 없음)'));}
-      if(qa.length) L.push('면담·보완:',qa.join('\n'));
-      if(has(S.obs[name])) L.push('담임 관찰: '+S.obs[name].trim());
-      if(arr(pol.avoid).length) L.push('쓰지 말 것: '+arr(pol.avoid).join(' / '));
-    }
-  }
-  L.push('','■ 행특 자료');
-  if(ht){L.push('갈래 근거:');for(const e of arr(ht.ev)) L.push('- '+e[0]+': '+e[1]);}
-  const hp=arr(D.polish).find(x=>x.target==='행특');
-  if(hp){for(const r of arr(hp.rows)){ if(has(r.q)) L.push('- 질문: '+r.q+'\n  답: '+(answered(r.q)?S.answers[hash(r.q)].trim():'(답 없음)'));
-      if(has(r.task)) L.push('- 보완 과제: '+r.task+'\n  결과: '+(taskDone(r.task)?S.tasks[hash(r.task)].trim():'(결과 없음)'));}
-    if(has(S.obs['행특'])) L.push('담임 관찰: '+S.obs['행특'].trim());
-    if(arr(hp.avoid).length) L.push('쓰지 말 것: '+arr(hp.avoid).join(' / '));}
-  for(const [col,txt] of Object.entries((RAW.records)||{})) if(/2\s*학년/.test(col)&&/동아리/.test(col)&&has(txt)) L.push('2학년 동아리 기록 (한 구절씩 근거로만):',String(txt).trim());
-  for(const o of arr(D.outq)) L.push('- 활동 밖 질문: '+o.q+'\n  답: '+(answered(o.q)?S.answers[hash(o.q)].trim():'(답 없음)'));
-  if(has(S.year)) L.push('한 해 동안 본 모습(담임): '+S.year.trim());
-  L.push('출결(담임 확인): '+(has(S.attend)?S.attend.trim():'(적지 않음)'));
-  const usedN=new Set(used.map(u=>u[0])),extra=[];
-  for(const pol of arr(D.polish)){ if(pol.target==='행특'||usedN.has(pol.target)) continue;
-    for(const r of arr(pol.rows)){ if(has(r.q)&&answered(r.q)) extra.push('- ['+pol.target+'] '+r.q+'\n  답: '+S.answers[hash(r.q)].trim());
-      if(has(r.task)&&taskDone(r.task)) extra.push('- ['+pol.target+'] 보완 과제: '+r.task+'\n  결과: '+S.tasks[hash(r.task)].trim());}
-    if(has(S.obs[pol.target])) extra.push('- ['+pol.target+'] 담임 관찰: '+S.obs[pol.target].trim());}
-  if(extra.length) L.push('','■ 배정하지 않은 활동에서 받은 답 (행특 근거로 쓸 수 있으면 참고)',extra.join('\n'));
-  L.push('','■ 기존 기록의 물줄기 (참고)'); for(const f of arr(D.flows)) L.push('- '+f.id+'. '+f.name+' ('+f.type+', '+f.strength+')');
-  const unq=allQuestions().filter(x=>!answered(x.q)),unt=arr(D.tasks).filter(t=>!taskDone(t.text));
-  if(unq.length||unt.length){L.push('','■ 아직 답이 없는 것');for(const x of unq) L.push('- ['+x.target+'] '+x.q);for(const t of unt) L.push('- [보완 과제] '+t.text);}
-  if(has(S.memo)) L.push('','■ 담임 메모',S.memo.trim());
-  return L.join('\n');
-}
-function pageRequest(){
-  const p=h('section',{class:'page',id:'p-request'});
-  p.append(pagehead('⑤ 초안 요청','적은 내용을 모아 초안을 요청합니다',null));
-  const sum=h('div'); p.append(sum);
-  const pre=h('div',{class:'pre'});
-  p.append(h('div',{class:'card',style:'text-align:center;padding:30px 24px'},h('button',{class:'btn primary big',type:'button',onclick:()=>copy(buildRequest())},'초안 요청문 복사'),
-    h('p',{class:'small muted',style:'margin:12px 0 0'},'복사한 뒤, 이 스킬을 쓰는 대화창에 붙여넣어 보내면 진로·자율·행특 초안을 받습니다.')));
-  p.append(h('div',{class:'card'},h('h3',null,'담임 메모 (선택)'),textarea(S.memo,v=>{S.memo=v;refresh();},'초안에 바라는 점이 있으면 적습니다 (예: 진로는 주사기 실험 중심으로)')));
-  p.append(fold('요청문 미리 보기','',pre));
-  function refresh(){const c=counts();sum.innerHTML='';
-    const unq=allQuestions().filter(x=>!answered(x.q));
-    sum.append(summary([h('span',null,'면담 답 ',h('b',null,c.qa+' / '+c.qn)),h('span',null,'보완 결과 ',h('b',null,c.ta+' / '+c.tn)),h('span',null,'행특 갈래 ',h('b',null,S.htype?'담임 선택':'추천안 그대로'))],
-      unq.length?['답이 없는 질문이 '+unq.length+'개 있어도 보낼 수 있습니다. 그 내용은 초안에서 단정하지 않고 확인할 것으로 남습니다','아래 버튼을 눌러 복사합니다','대화창에 붙여넣어 보냅니다']:['아래 버튼을 눌러 복사합니다','대화창에 붙여넣어 보냅니다']));
-    pre.textContent=buildRequest();}
-  p.addEventListener('refresh',refresh); refresh();
-  p.append(pager(5)); return p;
+  p.append(pager('records')); return p;
 }
 function pageCriteria(){
   const C=D._criteria||{groups:[],levels:[]};
   const p=h('section',{class:'page',id:'p-criteria'});
-  p.append(pagehead('참고','평가 기준표','②의 판정과 ④의 질문은 이 기준에 비추어 만들었습니다. 한 대학의 기준만 보지 않고 여러 대학의 공통 신호를 함께 봅니다.'));
-  p.append(summary([h('span',null,'대학은 ',h('b',null,'학업역량·진로역량'),'을 크게 보고, 공동체역량은 그다음입니다'),
-    h('span',null,'진로역량은 대학마다 정의가 달라 ',h('b',null,'한 계열로 몰아가는 것이 정답이 아닙니다')),
-    h('span',null,'담임 영역(자율·진로·행특)에 가장 직접 쓰이는 것은 ',h('b',null,'학생부 영역별'),' 탭입니다')],
-    ['판정이 왜 그렇게 나왔는지 궁금하면 \'항목별\'에서 그 항목을 찾습니다','자율·진로·행특에 어떤 기록이 좋게 읽히는지는 \'학생부 영역별\'에서 봅니다','특정 대학이 궁금하면 \'대학별\'을 봅니다']));
+  p.append(pagehead('근거 참고','평가 기준표','활동별 판단과 질문은 이 기준에 비추어 만들었습니다. 한 대학의 기준만 보지 않고 여러 대학의 공통 신호를 함께 봅니다.'));
+  p.append(h('div',{class:'card'},h('ul',{class:'dots'},
+    h('li',null,'대학은 ',h('b',null,'학업역량과 진로역량'),'을 크게 보고, 공동체역량은 그다음입니다.'),
+    h('li',null,'진로역량은 대학마다 정의가 달라, 한 계열로 몰아가는 것이 정답이 아닙니다.'),
+    h('li',null,'자율과 진로에 어떤 기록이 좋게 읽히는지는 \'학생부 영역별\' 탭에서 봅니다.'))));
   if(arr(C.levels).length) p.append(h('div',{class:'card'},h('h3',null,'판정 단계'),h('div',{class:'tblwrap'},h('table',{class:'tbl'},h('tbody',null,arr(C.levels).map(l=>h('tr',null,h('td',{class:'nw'},chip(l[0])),h('td',null,l[1]))))))));
   const items=[{id:'item',label:'항목별'},{id:'area',label:'학생부 영역별'},{id:'univ',label:'대학별'},{id:'formula',label:'기록을 높이는 공식'}];
   p.append(tabs(items,it=>{
@@ -823,7 +710,7 @@ function pageCriteria(){
         for(const x of arr(g.items)) out.push(h('div',{class:'card'},
           h('h3',null,h('span',{style:'color:var(--accent);margin-right:6px'},x.no),x.name,x.out?h('span',{class:'chip line',style:'margin-left:8px'},'담임 영역 밖'):null),
           h('p',{class:'small muted',style:'margin:2px 0 6px'},x.what),
-          arr(x.rubric).length?h('div',{class:'rub'},h('div',{class:'r1'},h('b',null,'충분'),x.rubric[0]),h('div',{class:'r2'},h('b',null,'보강 필요'),x.rubric[1]),h('div',{class:'r3'},h('b',null,'부족·위험'),x.rubric[2])):null,
+          arr(x.rubric).length?h('div',{class:'rub'},h('div',{class:'r1'},h('b',null,'충분'),x.rubric[0]),h('div',{class:'r2'},h('b',null,'보강 필요'),x.rubric[1]),h('div',{class:'r3'},h('b',null,'부족, 위험'),x.rubric[2])):null,
           has(x.fix)?h('p',{class:'small',style:'margin:4px 0 8px'},h('b',null,'보강하려면  '),x.fix):null,
           arr(x.good).length?h('div',{class:'blk',style:'margin:8px 0 4px'},h('div',{class:'bt'},'대학들이 좋게 보는 것'),
             arr(x.good).map(g2=>h('div',{class:'ev',style:'grid-template-columns:120px 1fr'},h('span',{class:'src'},g2[0]),h('span',{class:'tx'},g2[1])))):null,
@@ -836,26 +723,40 @@ function pageCriteria(){
         has(a.note)?h('p',{class:'small',style:'margin:4px 0 0'},a.note):null))];
     if(it.id==='univ') return arr(C.univs).map(u=>h('div',{class:'card'},h('h3',null,u.name),h('p',{class:'small muted',style:'margin:2px 0 8px'},u.frame),
       h('ul',{style:'margin:0;padding-left:20px'},arr(u.points).map(x=>h('li',{style:'margin:5px 0;font-size:15px'},x)))));
-    return h('div',{class:'card'},h('p',{class:'small muted',style:'margin:0 0 10px'},'참고자료가 제시한 기록 고도화 공식입니다. ④의 질문과 보완 과제는 이 네 칸 가운데 빈 칸을 채우도록 만들었습니다.'),
+    return h('div',{class:'card'},h('p',{class:'small muted',style:'margin:0 0 10px'},'참고자료가 제시한 기록 고도화 공식입니다. 빈 곳 채우기와 더 풍성하게 하는 질문은 이 네 칸 가운데 빈 칸을 채우도록 만들었습니다.'),
       h('ol',{class:'stepsx'},arr(C.formula).map(f=>h('li',null,h('b',null,f[0]),h('span',null,f[1])))));
   },'crit'));
   if(has(C.source)) p.append(h('p',{class:'small muted'},C.source));
-  p.append(pager(6)); return p;
+  p.append(pager('criteria')); return p;
 }
 function pageRaw(){
   const p=h('section',{class:'page',id:'p-raw'});
-  p.append(pagehead('원문 보기','받은 기록 그대로','가릴 낱말은 바꿔 두었고 인터넷 주소는 지웠습니다.'));
+  p.append(pagehead('근거 참고','원문 보기','받은 기록 그대로입니다. 가릴 낱말은 바꿔 두었고 인터넷 주소는 지웠습니다.'));
   const items=arr(D.acts).filter(a=>RAW.acts&&RAW.acts[a.name]).map(a=>({id:'r'+hash(a.name),label:shortName(a),text:RAW.acts[a.name]}));
   for(const [k,v] of Object.entries(RAW.records||{})) items.push({id:'r'+hash(k),label:k.replace('세부능력 및 특기사항','세특'),text:v});
   if(items.length) p.append(tabs(items,it=>h('div',{class:'card'},h('div',{class:'raw',style:'max-height:none;border:0;background:transparent;padding:0'},it.text)),'raw'));
-  p.append(pager(7)); return p;
+  p.append(pager('raw')); return p;
 }
 
-/* ---------- 이동·저장 ---------- */
-function refreshStatus(){document.querySelectorAll('.side a[data-p]').forEach(a=>{const pg=PAGES.find(x=>x.id===a.dataset.p);a.querySelector('.s').textContent=pg.sub();});}
-function go(id){
-  if(id==='overview'||id==='select'||id==='acts'){const old=document.getElementById('p-'+id);const nw={overview:pageOverview,select:pageSelect,acts:pageActs}[id]();old.replaceWith(nw);}
-  if(id==='polish'){const old=document.getElementById('p-polish');for(const k in LINKED) LINKED[k]=LINKED[k].filter(t=>!old.contains(t));old.replaceWith(pagePolish());}
+/* ---------- 인쇄 ---------- */
+function buildPrint(mode){
+  const p=h('section',{class:'page print',id:'p-print'});
+  p.append(h('div',{class:'ph'},LABEL+' 면담지'),h('div',{class:'pm'},mode==='need'?'확인과 채우기 질문만 (사실 확인, 빈 곳 채우기, 이전 기록과 잇기)':'전체 질문'));
+  for(const a of arr(D.acts)){const rs=rowsOf(a).filter(r=>mode==='all'||NEED.has(r.purpose)); if(!rs.length) continue;
+    p.append(h('div',{class:'pa'},a.name));
+    rs.forEach((r,i)=>p.append(h('div',{class:'pq'},h('div',{class:'t'},(i+1)+'. ',chip(r.purpose,PCLS[r.purpose]),has(r.q)?'':'[보완 과제] ',rowText(r)),
+      h('div',{class:'i'},(has(r.q)?'왜 묻나: ':'왜 하나: ')+(r.intent||'')),h('div',{class:'box'},rowVal(r)||''))));}
+  return p;
+}
+function printMode(mode){const old=document.getElementById('p-print');if(old) old.remove();
+  document.getElementById('app').append(buildPrint(mode));document.getElementById('printmenu').classList.remove('on');setTimeout(()=>window.print(),50);}
+
+/* ---------- 이동, 저장 ---------- */
+function refreshStatus(){document.querySelectorAll('.side a[data-p]').forEach(a=>{const pg=NAV.find(x=>x.id===a.dataset.p);a.querySelector('.s').textContent=pg.sub();});}
+const BUILD={overview:pageOverview,acts:pageActs,homeroom:pageHomeroom,request:pageRequest,records:pageRecords,criteria:pageCriteria,raw:pageRaw};
+function go(id,tab){
+  if(tab) TABSTATE[id]=tab;
+  if(id==='overview'||id==='acts'||id==='request'){const old=document.getElementById('p-'+id);old.replaceWith(BUILD[id]());}
   document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+id));
   document.querySelectorAll('.side a[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p===id));
   const pg=document.getElementById('p-'+id); if(pg) pg.dispatchEvent(new Event('refresh'));
@@ -869,22 +770,28 @@ function saveFile(){persist();
   const c=document.documentElement.cloneNode(true);
   c.querySelector('#app').innerHTML='';c.querySelector('#side').innerHTML='';
   c.querySelector('#init-state').textContent=JSON.stringify(S).replace(/<\//g,'<\\/');c.querySelector('#toast').className='toast';
+  const pm=c.querySelector('#printmenu'); if(pm) pm.className='printmenu';
   const html='<!DOCTYPE html>\n'+c.outerHTML;const d=new Date();
   const stamp=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=LABEL.replace(/\s+/g,'')+'_브리핑_'+stamp+'.html';
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('적은 내용이 담긴 파일을 내려받았습니다.');}
-function printPolish(){go('polish');document.getElementById('p-polish').classList.add('print');document.querySelectorAll('#p-polish .whyd').forEach(d=>d.open=true);document.querySelectorAll('#p-polish textarea').forEach(autosize);window.print();}
 
 /* ---------- 시작 ---------- */
 const side=document.getElementById('side');
-for(const pg of PAGES) side.append(h('a',{href:'#'+pg.id,'data-p':pg.id,onclick:e=>{e.preventDefault();go(pg.id);}},h('span',{class:'num'},pg.num),h('span',null,h('span',{class:'t'},pg.title),h('span',{class:'s'},pg.sub()))));
-document.getElementById('app').append(pageOverview(),pageRecords(),pageActs(),pageSelect(),pagePolish(),pageRequest(),pageCriteria(),pageRaw());
+for(const pg of PAGES){
+  if(pg.grp){side.append(h('div',{class:'grp'},pg.grp));continue;}
+  side.append(h('a',{href:'#'+pg.id,'data-p':pg.id,class:pg.ref?'ref':null,onclick:e=>{e.preventDefault();go(pg.id);}},h('span',{class:'num'},pg.num),h('span',null,h('span',{class:'t'},pg.title),h('span',{class:'s'},pg.sub()))));
+}
+document.getElementById('app').append(...NAV.map(pg=>BUILD[pg.id]()));
 document.getElementById('btn-save').addEventListener('click',saveFile);
-document.getElementById('btn-print').addEventListener('click',printPolish);
-window.addEventListener('afterprint',()=>document.querySelectorAll('.page').forEach(x=>x.classList.remove('print')));
+const pmenu=document.getElementById('printmenu');
+document.getElementById('btn-print').addEventListener('click',e=>{e.stopPropagation();pmenu.classList.toggle('on');});
+pmenu.querySelectorAll('.pop button').forEach(b=>b.addEventListener('click',()=>printMode(b.dataset.mode)));
+document.addEventListener('click',e=>{if(!pmenu.contains(e.target)) pmenu.classList.remove('on');});
+window.addEventListener('afterprint',()=>{const x=document.getElementById('p-print');if(x) x.remove();});
 showSaved();
 const start=(location.hash||'#overview').slice(1);
-go(PAGES.some(x=>x.id===start)?start:'overview');
+go(NAV.some(x=>x.id===start)?start:'overview');
 })();
 </script>
 </body>
