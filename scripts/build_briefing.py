@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """담임 영역 브리핑 조립기.
 
-분석 내용(JSON)을 고정 양식(assets/briefing_template.html, 1판 분석이면 briefing_template_v1.html)에 넣어 HTML 파일 하나를 만든다.
+분석 내용(JSON)을 고정 양식(assets/briefing_template.html)에 넣어 HTML 파일 하나를 만든다.
 글꼴(assets/fonts.css)을 파일 안에 넣으므로 인터넷 없이도 같은 모양으로 열린다. 표준 라이브러리만 쓴다.
 
   read   받은 기록 파일을 보여 준다 (xlsx는 칸 이름별, 활동 기록은 블록 번호별). 평가 표현 횟수를 붙인다.
@@ -11,8 +11,7 @@ import argparse, html, json, os, re, secrets, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "assets")
-TEMPLATE = os.path.join(ASSETS, "briefing_template.html")          # 2판
-TEMPLATE_V1 = os.path.join(ASSETS, "briefing_template_v1.html")    # 1판 분석(select, polish가 있는 것)
+TEMPLATE = os.path.join(ASSETS, "briefing_template.html")
 FONTS = os.path.join(ASSETS, "fonts.css")
 RULE_LINE = re.compile(r"^\s*[─━—–\-=_*·]{3,}\s*$")
 URL_LINE = re.compile(r"^\s*(\S{0,12}\s*[:：]?\s*)?(https?://\S+\s*)+$")
@@ -114,105 +113,7 @@ def dotted(value, path="분석"):
     return out
 
 
-def version(d):
-    """1판 분석이면 1, 아니면 2."""
-    return 1 if ("select" in d or "polish" in d) else 2
-
-
-def check_v1(d, names):
-    need(isinstance(d.get("overview"), dict) and d["overview"].get("verdict") in ("O", "X"),
-         "overview.verdict는 O나 X입니다.")
-    need(str(d["overview"].get("headline", "")).strip(), "overview.headline(이 학생을 한 문장으로)이 비어 있습니다.")
-    for i, f in enumerate(d.get("flows", []), 1):
-        need(str(f.get("name", "")).strip() and is_list(f.get("ev")) and f["ev"], f"flows {i}번: 이름과 근거(ev)가 필요합니다.")
-        for e in f["ev"]:
-            need(isinstance(e, dict) and e.get("src") and e.get("text"), f"flows {i}번 ev: {{src, tag, text}} 꼴입니다.")
-    need(is_list(d.get("lenses")) and len(d["lenses"]) == 5, "lenses: 다섯 가지 눈을 모두 적습니다.")
-    hyps = d.get("hypotheses", [])
-    lo = 1 if (d.get("overview") or {}).get("verdict") == "O" else 0
-    need(is_list(hyps) and lo <= len(hyps) <= 3, f"hypotheses: 가설은 {lo}~3개입니다(물줄기가 있으면 1개 이상).")
-    for f in d.get("flows", []):
-        need(all(str(f.get(k, "")).strip() for k in ("plain", "y1", "look")),
-             f"물줄기 {f.get('id')}: plain(무엇이 되풀이되나), y1(1학년 기록), look(2학년 활동에서 볼 것)을 채웁니다.")
-    for l in d.get("lenses", []):
-        need(str(l.get("see", "")).strip() and is_list(l.get("now")) and l["now"] and str(l.get("look", "")).strip(),
-             f"눈 '{l.get('name')}': see, now(과목과 장면을 넣어), look을 채웁니다.")
-    for x in hyps:
-        srcs = {s[0] for s in x.get("support", [])}
-        need(len(srcs) >= 2, f"{x.get('id')}: 근거는 서로 다른 출처 두 곳 이상이어야 합니다.")
-        need(str(x.get("counter", "")).strip(), f"{x.get('id')}: 반대 근거 점검 결과(counter)를 적습니다.")
-    for a in d["acts"]:
-        w = f"활동 '{a['name']}'"
-        for k in ("one", "start", "result"):
-            need(str(a.get(k, "")).strip(), f"{w}: '{k}'이 비어 있습니다.")
-        need(is_list(a.get("did")) and a["did"], f"{w}: '해 본 것(did)'을 적습니다.")
-        for e in a.get("eval", []):
-            need(e.get("level") in LEVELS, f"{w}: 판정은 {', '.join(sorted(LEVELS))} 가운데 하나입니다.")
-            need(str(e.get("std", "")).strip() and is_list(e.get("parts")) and e["parts"] and str(e.get("so", "")).strip(),
-                 f"{w} {e.get('item')}: std(대학 기준), parts(요소별 대조), so(그래서)를 채웁니다.")
-            for pt in e.get("parts", []):
-                need(is_list(pt) and len(pt) == 3 and pt[1] in ("✓", "△", "✗"), f"{w} {e.get('item')}: parts는 [요소, ✓/△/✗, 장면] 꼴입니다.")
-        lk = a.get("link", {})
-        need(lk.get("verdict") in VERDICTS, f"{w}: link.verdict는 연결, 조건부, 독립 가운데 하나입니다.")
-        if lk.get("verdict") == "연결":
-            need(all(str(lk.get(k, "")).strip() for k in ("prev", "now", "diff")), f"{w}: '연결'이면 세 칸(prev, now, diff)을 모두 채웁니다.")
-    def src_ok(src, where):
-        if str(src).startswith("활동:"):
-            need(src[3:].strip() in names, f"{where}: 활동 '{src[3:].strip()}'을 찾을 수 없습니다.")
-    for b in d.get("bottomUp", []):
-        for s in b.get("ev", []):
-            src_ok(s[0], "bottomUp")
-    sel = d.get("select", {})
-    for a in sel.get("areas", []):
-        for k in ("main", "sub"):
-            v = a.get(k, "")
-            need(not v or v in names, f"select.areas {a.get('area')}.{k}: 활동 '{v}'을 찾을 수 없습니다.")
-        for v in a.get("alt", []):
-            need(v in names, f"select.areas {a.get('area')}.alt: 활동 '{v}'을 찾을 수 없습니다.")
-    for u in sel.get("unused", []):
-        need(u[0] in names, f"select.unused: 활동 '{u[0]}'을 찾을 수 없습니다.")
-    for t in sel.get("htypes", []):
-        need(t.get("kind") in HKINDS, "select.htypes.kind는 시선, 방식, 씨앗, 한 해 가운데 하나입니다.")
-        for s in t.get("ev", []):
-            src_ok(s[0], "select.htypes")
-    need(sum(1 for t in sel.get("htypes", []) if t.get("rec")) <= 1, "select.htypes: 추천(rec)은 하나만 둡니다.")
-    pol_q = set()
-    targets = set()
-    for p in d.get("polish", []):
-        t = p.get("target")
-        need(t in names or t == "행특", f"polish.target '{t}'은 활동 이름이나 '행특'이어야 합니다.")
-        need(t not in targets, f"polish.target '{t}'이 두 번 나옵니다.")
-        targets.add(t)
-        for r in p.get("rows", []):
-            need(r.get("kind") in ("다듬기", "더하기"), f"polish '{t}': rows.kind는 다듬기나 더하기입니다.")
-            need(bool(r.get("q")) != bool(r.get("task")), f"polish '{t}': 한 줄에는 질문(q)과 보완 과제(task) 가운데 하나만 씁니다.")
-            need(str(r.get("gap", "")).strip() or str(r.get("basis", "")).strip(),
-                 f"polish '{t}' '{r.get('what','')}': 빠진 것(gap)이 비어 있습니다.")
-            if str(r.get("gap", "")).strip():
-                need(str(r.get("std", "")).strip(), f"polish '{t}' '{r.get('what','')}': 대학 기준(std)이 비어 있습니다.")
-            if r.get("q"):
-                need(r["q"] not in pol_q, f"질문이 두 번 나옵니다: {r['q'][:30]}…")
-                pol_q.add(r["q"])
-    task_texts = {t.get("text") for t in d.get("tasks", [])}
-    for p in d.get("polish", []):
-        for r in p.get("rows", []):
-            if r.get("task"):
-                need(r["task"] in task_texts, f"보완 과제 '{r['task'][:24]}…'를 tasks에도 같은 문장으로 넣습니다.")
-    need(len(d.get("tasks", [])) <= 5, "tasks: 보완 과제는 학생 전체에서 다섯 개까지입니다.")
-    areas = {a.get("area") for a in sel.get("areas", [])}
-    for x in d.get("decision", []):
-        need(bool(x.get("q")) != bool(x.get("task")), "decision: 질문(q)과 보완 과제(task) 가운데 하나만 씁니다.")
-        need(x.get("area") in areas, f"decision: area '{x.get('area')}'가 select.areas에 없습니다.")
-        need(str(x.get("ifYes", "")).strip() and str(x.get("ifNo", "")).strip(), "decision: ifYes와 ifNo(답이 없을 때 포함)를 모두 적습니다.")
-        if x.get("q"):
-            need(x["q"] in pol_q, f"decision 질문은 해당 활동의 polish 질문과 같은 문장이어야 합니다: {x['q'][:24]}…")
-        if x.get("task"):
-            need(x["task"] in task_texts, f"decision 보완 과제는 tasks에 같은 문장으로 있어야 합니다: {x['task'][:24]}…")
-    need(len(d.get("decision", [])) <= 3, "decision: 배정을 가르는 것만 둡니다(영역 전체에서 세 개까지).")
-    need(len(d.get("outq", [])) <= 4, "outq: 활동 밖 질문은 네 개까지입니다.")
-
-
-def check_v2(d, names):
+def check(d, names):
     ov = d.get("overview")
     need(isinstance(ov, dict) and ov.get("verdict") in ("O", "X"), "overview.verdict는 O나 X입니다.")
     need(str(ov.get("headline", "")).strip(), "overview.headline(이 학생을 한 문장으로)이 비어 있습니다.")
@@ -357,8 +258,9 @@ def cmd_new(a):
         import count_words
         for k, v in count_words.sections(a.records, a.one_student).items():
             raw["records"][k] = apply_mask(v.strip(), mask)
-    ver = version(d)
-    (check_v1 if ver == 1 else check_v2)(d, set(names))
+    need(not ("select" in d or "polish" in d),
+         "옛 형식(활동 선정, 면담 준비가 있는 분석)입니다. references/analyze.md의 형식(view, fit, questions, homeroom)으로 분석을 다시 적습니다.")
+    check(d, set(names))
     dots = dotted(d)
     find_masked(mask, d, "분석")
     crit = os.path.join(ASSETS, "criteria.json")
@@ -368,9 +270,7 @@ def cmd_new(a):
     if a.keep:
         state, key = keep_state(a.keep)
     key = key or ("briefing-" + re.sub(r"\s+", "", label) + "-" + secrets.token_hex(4))
-    if ver == 1 and not os.path.exists(TEMPLATE_V1):
-        raise Bad("1판 형식의 분석입니다. 이 묶음에는 1판 양식이 없으므로, references/analyze.md의 2판 형식(view, fit, questions, homeroom)으로 분석을 다시 적습니다.")
-    t = read(TEMPLATE if ver == 2 else TEMPLATE_V1)
+    t = read(TEMPLATE)
     fonts = read(FONTS) if os.path.exists(FONTS) else ""
     for k, v in (("__FONTS__", fonts), ("__LABEL_HTML__", html.escape(label)), ("__LABEL_JSON__", js(label)),
                  ("__KEY_JSON__", js(key)), ("__DATA_JSON__", js(d)), ("__RAW_JSON__", js(raw)), ("__INIT_JSON__", js(state))):
@@ -380,20 +280,16 @@ def cmd_new(a):
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(t)
-    print(f"만들었습니다: {out} ({ver}판)")
-    if ver == 1:
-        qs = sum(1 for p in d.get("polish", []) for r in p.get("rows", []) if r.get("q"))
-        print(f"{label}: 물줄기 {d['overview']['verdict']}, 활동 {len(acts)}개, 면담 질문 {qs}개, 보완 과제 {len(d.get('tasks', []))}개")
-    else:
-        qs = sum(1 for x in acts for r in x.get("questions", []) if r.get("q"))
-        print(f"{label}: 이어지는 기록 {d['overview']['verdict']}, 올해 필요한 것 {len(d.get('hypotheses', []))}개, "
-              f"활동 {len(acts)}개, 면담 질문 {qs}개, 보완 과제 {len(d.get('tasks', []))}개")
-        for x in acts:
-            pc = {}
-            for r in x.get("questions", []):
-                pc[r["purpose"]] = pc.get(r["purpose"], 0) + 1
-            print(f"  {x['name']}: {x['view']['verdict']}, 어울리는 영역 {x['fit']}, 연결 {x['link']['verdict']} | "
-                  + ", ".join(f"{k} {v}" for k, v in pc.items()))
+    print(f"만들었습니다: {out}")
+    qs = sum(1 for x in acts for r in x.get("questions", []) if r.get("q"))
+    print(f"{label}: 이어지는 기록 {d['overview']['verdict']}, 올해 필요한 것 {len(d.get('hypotheses', []))}개, "
+          f"활동 {len(acts)}개, 면담 질문 {qs}개, 보완 과제 {len(d.get('tasks', []))}개")
+    for x in acts:
+        pc = {}
+        for r in x.get("questions", []):
+            pc[r["purpose"]] = pc.get(r["purpose"], 0) + 1
+        print(f"  {x['name']}: {x['view']['verdict']}, 어울리는 영역 {x['fit']}, 연결 {x['link']['verdict']} | "
+              + ", ".join(f"{k} {v}" for k, v in pc.items()))
     if mask:
         print(f"가림: {len(mask)}개 항목. 대체 표기: {', '.join(dict.fromkeys(n or '(삭제)' for _, n in mask))}")
     if a.keep:
