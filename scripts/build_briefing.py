@@ -368,6 +368,8 @@ def cmd_new(a):
     if a.keep:
         state, key = keep_state(a.keep)
     key = key or ("briefing-" + re.sub(r"\s+", "", label) + "-" + secrets.token_hex(4))
+    if ver == 1 and not os.path.exists(TEMPLATE_V1):
+        raise Bad("1판 형식의 분석입니다. 이 묶음에는 1판 양식이 없으므로, references/analyze.md의 2판 형식(view, fit, questions, homeroom)으로 분석을 다시 적습니다.")
     t = read(TEMPLATE if ver == 2 else TEMPLATE_V1)
     fonts = read(FONTS) if os.path.exists(FONTS) else ""
     for k, v in (("__FONTS__", fonts), ("__LABEL_HTML__", html.escape(label)), ("__LABEL_JSON__", js(label)),
