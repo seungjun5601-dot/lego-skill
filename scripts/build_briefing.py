@@ -6,6 +6,7 @@
 
   read   받은 기록 파일을 보여 준다 (xlsx는 칸 이름별, 활동 기록은 블록 번호별). 평가 표현 횟수를 붙인다.
   new    새 브리핑을 만든다. --keep <저장한 브리핑.html>을 주면 담임이 적어 둔 내용을 옮겨 담는다.
+  rewrap 이미 만든 브리핑을 다시 분석하지 않고 지금 양식으로 갈아입힌다. 담임이 적어 둔 내용은 그대로 둔다.
 """
 import argparse, html, json, os, re, secrets, sys
 
@@ -300,12 +301,47 @@ def cmd_new(a):
             print("  " + x)
 
 
+def cmd_rewrap(a):
+    t0 = read(a.briefing)
+    def block(i):
+        m = re.search(r'<script id="' + i + r'" type="application/json">(.*?)</script>', t0, re.S)
+        need(m, f"이 스킬이 만든 브리핑 파일이 아닌 것 같습니다({i} 칸이 없음).")
+        return json.loads(m.group(1) or "{}")
+    d, raw, state = block("data-json"), block("raw-json"), block("init-state")
+    lm = re.search(r"const LABEL = (\"[^\"]*\");", t0)
+    km = re.search(r"const KEY = (\"[^\"]*\");", t0)
+    need(lm and km, "브리핑 파일에서 학생 구분값을 찾지 못했습니다.")
+    label, key = json.loads(lm.group(1)), json.loads(km.group(1))
+    need(not ("select" in d or "polish" in d),
+         "옛 형식(활동 선정, 면담 준비가 있는 브리핑)입니다. 양식만 바꿀 수 없으므로 새로 만들어야 하고, 적어 둔 답은 옮겨지지 않습니다.")
+    names = [x.get("name", "") for x in d.get("acts", [])]
+    check(d, set(names))
+    crit = os.path.join(ASSETS, "criteria.json")
+    if os.path.exists(crit):
+        d["_criteria"] = json.loads(read(crit))
+    t = read(TEMPLATE)
+    fonts = read(FONTS) if os.path.exists(FONTS) else ""
+    for k, v in (("__FONTS__", fonts), ("__LABEL_HTML__", html.escape(label)), ("__LABEL_JSON__", js(label)),
+                 ("__KEY_JSON__", js(key)), ("__DATA_JSON__", js(d)), ("__RAW_JSON__", js(raw)), ("__INIT_JSON__", js(state))):
+        need(k in t, f"양식 파일에 {k} 자리가 없습니다.")
+        t = t.replace(k, v)
+    out = a.out or re.sub(r"\.html?$", "", a.briefing) + "_새양식.html"
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(t)
+    n = sum(1 for v in (state.get("answers") or {}).values() if str(v).strip()) + sum(1 for v in (state.get("tasks") or {}).values() if str(v).strip())
+    print(f"만들었습니다: {out}")
+    tail = f" 파일에 들어 있던 답 {n}개를 옮겨 담았습니다." if n else " 파일에 저장된 답은 없었습니다. 같은 브라우저에서 열면 브라우저에 적어 둔 답이 그대로 보입니다."
+    print(f"{label}: 분석은 그대로, 양식만 바꿨습니다.{tail}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("read"); s.add_argument("files", nargs="+"); s.add_argument("--one-student", action="store_true"); s.set_defaults(fn=cmd_read)
     s = sub.add_parser("new"); s.add_argument("analysis"); s.add_argument("--activities"); s.add_argument("--records")
     s.add_argument("--one-student", action="store_true"); s.add_argument("--keep"); s.add_argument("-o", "--out"); s.set_defaults(fn=cmd_new)
+    s = sub.add_parser("rewrap"); s.add_argument("briefing"); s.add_argument("-o", "--out"); s.set_defaults(fn=cmd_rewrap)
     a = p.parse_args()
     try:
         a.fn(a)

@@ -31,13 +31,6 @@ p{margin:0 0 8px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.primary:hover{background:var(--accent2);color:#fff}
 .btn.big{padding:14px 26px;font-size:17px;border-radius:12px}
-.printmenu{position:relative}
-.printmenu .pop{display:none;position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px;min-width:290px;z-index:40}
-.printmenu.on .pop{display:block}
-.printmenu .pop button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:9px;padding:10px 12px;cursor:pointer}
-.printmenu .pop button:hover{background:var(--accent-soft)}
-.printmenu .pop b{display:block;font-size:15px}
-.printmenu .pop span{display:block;font-size:13px;color:var(--muted)}
 
 /* 레이아웃 */
 .layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1230px;margin:0 auto}
@@ -312,6 +305,31 @@ textarea.filled{border-color:#b9d2ea;background:#fff}
 .story .st.last{border-left-color:var(--accent)}
 .story .st.last b{color:var(--accent)}
 @media (max-width:900px){.arc{grid-template-columns:1fr}.arc .ar{transform:rotate(90deg)}}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(20,28,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.modal .box{background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);width:100%;max-width:640px;padding:24px 26px}
+.modal h2{font-size:20px;margin:0 0 4px}
+.modal .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.modal .stepk{font-size:13px;font-weight:700;color:var(--accent);margin:18px 0 6px}
+.modal .acts label{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer}
+.modal .acts label .nm{display:block;font-weight:700;font-size:15px}
+.modal .acts label .mt{display:block;font-size:13px;color:var(--muted)}
+.modal .acts input{margin-top:5px;width:17px;height:17px}
+.modal .quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.modal .quick button{font-size:13px;padding:5px 10px}
+.modal .scope label{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer}
+.modal .scope label span{display:block;font-size:13px;color:var(--muted);margin-left:24px}
+.modal .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line2)}
+.modal .cnt{font-size:14px;color:var(--ink2);margin-top:10px}
+.modal textarea{min-height:200px}
+.modal .prev{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.modal .prev label{display:grid;grid-template-columns:22px 52px 1fr;gap:8px;padding:9px 12px;border-top:1px solid var(--line2);font-size:14px;cursor:pointer}
+.modal .prev label:first-child{border-top:0}
+.modal .prev .cd{font-weight:700;color:var(--accent)}
+.modal .prev .ex{color:var(--mid);font-size:12.5px;display:block}
+.qcode{display:inline-block;font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:0 7px;margin-right:6px;vertical-align:middle}
+#p-print .pa.brk{break-before:page}
+#p-print .note{font-size:10.5pt;border:1px solid #999;border-radius:6px;padding:6px 10px;margin:6px 0 10px}
+@media print{.modal,.toast{display:none!important}}
 /* 인쇄용 면담지 */
 #p-print .ph{font-size:15pt;font-weight:700;margin:0 0 2px}
 #p-print .pm{font-size:10.5pt;color:#444;margin:0 0 10px}
@@ -347,11 +365,8 @@ textarea.filled{border-color:#b9d2ea;background:#fff}
   <span class="who">__LABEL_HTML__</span>
   <span class="grow"></span>
   <span class="saved" id="saved">불러오는 중</span>
-  <span class="printmenu" id="printmenu"><button class="btn" id="btn-print" type="button">면담지 인쇄 ▾</button>
-    <span class="pop">
-      <button type="button" data-mode="need"><b>확인과 채우기 질문만</b><span>사실 확인, 빈 곳 채우기, 이전 기록과 잇기</span></button>
-      <button type="button" data-mode="all"><b>전체</b><span>더 풍성하게 하는 질문까지 모두</span></button>
-    </span></span>
+  <button class="btn" id="btn-qsheet" type="button">질문지 만들기</button>
+  <button class="btn" id="btn-import" type="button">학생 답 붙여넣기</button>
   <button class="btn primary" id="btn-save" type="button">파일로 저장</button>
 </header>
 <div class="layout">
@@ -372,7 +387,7 @@ const RAW = JSON.parse(document.getElementById('raw-json').textContent);
 let S = JSON.parse(document.getElementById('init-state').textContent || '{}');
 
 /* ---------- 상태 ---------- */
-function blank(){return {answers:{},tasks:{},obs:{},pick:{},memo:'',savedAt:null};}
+function blank(){return {answers:{},tasks:{},obs:{},pick:{},qsel:null,memo:'',savedAt:null};}
 S = Object.assign(blank(), S || {});
 try{const l=JSON.parse(localStorage.getItem(KEY)||'null'); if(l&&(!S.savedAt||(l.savedAt&&l.savedAt>S.savedAt))) S=Object.assign(blank(),l);}catch(e){}
 S.pick=S.pick||{}; S.obs=S.obs||{}; S.answers=S.answers||{}; S.tasks=S.tasks||{};
@@ -538,7 +553,7 @@ function linkPart(a){const lk=a.link||{};
 function qBlock(r,num){
   const isQ=has(r.q),txt=rowText(r),k=hash(txt);
   const b=h('div',{class:'q'+(isQ?'':' task')+(rowDone(r)?' done':'')},
-    h('div',{class:'qt'},h('span',{class:'qn'},num),h('span',null,isQ?null:chip('보완 과제','mid'),txt)),
+    h('div',{class:'qt'},h('span',{class:'qn'},num),h('span',null,has(codeOfRow[k])?h('span',{class:'qcode'},codeOfRow[k]):null,isQ?null:chip('보완 과제','mid'),txt)),
     h('div',{class:'why'},h('span',{class:'wl'},isQ?'왜 묻나':'왜 하나'),r.intent||'',
       has(r.std)?h('details',null,h('summary',null,'관련 대학 기준 ▾'),h('div',null,r.std)):null),
     h('div',{class:'ans-lbl'},isQ?'학생의 답':'해 온 결과'),
@@ -601,6 +616,7 @@ function pageActs(){
   p.append(h('h2',{class:'sec',style:'margin-top:6px'},'질문은 네 가지 목적으로 냈습니다',h('span',{class:'tag'},'초안에 도움이 되는 질문만 냈습니다')));
   p.append(purposeGuide());
   p.append(h('p',{class:'pnote'},'질문마다 \'왜 묻나\'에 무엇을 알아내려는지, 답이 오면 초안에 무엇이 생기는지 적어 두었습니다.'));
+  p.append(h('div',{class:'callout blue',style:'margin:0 0 20px'},h('span',{class:'ct'},'질문을 글로 먼저 받으려면'),'위쪽 \'질문지 만들기\'에서 보낼 활동을 골라 학생용 질문지를 복사하거나 인쇄합니다. 학생이 답을 적어 돌려주면 \'학생 답 붙여넣기\'에 통째로 넣습니다. 번호(가-1 등)를 보고 제자리에 들어갑니다. 계기나 막힌 순간을 묻는 질문은 면담에서 말로 한 번 더 확인하는 것이 좋습니다.'));
   const items=arr(D.acts).map(a=>{const k=actCount(a);return {id:'a'+hash(a.name),label:shortName(a),a,badge:k.n?(k.d+'/'+k.n):'',done:k.n&&k.d===k.n};});
   if(items.length) p.append(tabs(items,it=>actPanel(it.a),'acts'));
   if(arr(D.bottomUp).length) p.append(fold('여러 활동에서 함께 보이는 강점',arr(D.bottomUp).length+'가지',arr(D.bottomUp).map(b=>h('div',{style:'margin:10px 0'},h('h3',null,b.name),has(b.why)?h('p',{class:'small'},b.why):null,fold('근거',srcCount(b.ev)+'곳',evList(b.ev),false,true)))));
@@ -795,18 +811,100 @@ function pageRaw(){
   p.append(pager('raw')); return p;
 }
 
-/* ---------- 인쇄 ---------- */
-function buildPrint(mode){
+/* ---------- 질문지(학생용, 담임용), 학생 답 붙여넣기 ---------- */
+const LETTERS='가나다라마바사아자차카타파하';
+const codeOfRow={}, rowOfCode={};
+arr(D.acts).forEach((a,i)=>{const L=LETTERS[i]||String(i+1);rowsOf(a).forEach((r,j)=>{const c=L+'-'+(j+1);codeOfRow[hash(rowText(r))]=c;rowOfCode[c]={a,r};});});
+const actLetter=a=>LETTERS[arr(D.acts).indexOf(a)]||String(arr(D.acts).indexOf(a)+1);
+function qsel(){const q=S.qsel||{};const acts={};for(const a of arr(D.acts)) acts[a.name]=q.acts&&a.name in q.acts?!!q.acts[a.name]:true;return {acts,scope:q.scope||'all'};}
+function selRows(sel,a){return rowsOf(a).filter(r=>sel.scope==='all'||NEED.has(r.purpose));}
+function studentText(sel){
+  const L=['['+LABEL+' 면담 질문지]','','적는 법','- 문장을 다듬지 말고, 실제로 한 일과 숫자를 중심으로 짧게 적습니다.','- 기억나지 않거나 하지 않은 일은 "모름" 또는 "안 함"이라고 적습니다. 지어서 쓰지 않습니다.','- 각 질문의 "답:" 뒤에 적습니다. 질문 앞의 번호(가-1 등)는 지우지 않습니다.'];
+  for(const a of arr(D.acts)){if(!sel.acts[a.name]) continue;const rs=selRows(sel,a);if(!rs.length) continue;
+    L.push('','■ '+actLetter(a)+'. '+a.name+(has(a.src)?' ('+a.src+')':''));
+    for(const r of rs){const c=codeOfRow[hash(rowText(r))];
+      if(has(r.q)) L.push(c+'. '+r.q,'답: ','');else L.push(c+'. [해 올 일] '+r.task,'결과: ','');}}
+  return L.join('\n').replace(/\n+$/,'')+'\n';
+}
+function selCount(sel){let n=0;for(const a of arr(D.acts)) if(sel.acts[a.name]) n+=selRows(sel,a).length;return n;}
+function buildPrint(sel,who){
   const p=h('section',{class:'page print',id:'p-print'});
-  p.append(h('div',{class:'ph'},LABEL+' 면담지'),h('div',{class:'pm'},mode==='need'?'확인과 채우기 질문만 (사실 확인, 빈 곳 채우기, 이전 기록과 잇기)':'전체 질문'));
-  for(const a of arr(D.acts)){const rs=rowsOf(a).filter(r=>mode==='all'||NEED.has(r.purpose)); if(!rs.length) continue;
-    p.append(h('div',{class:'pa'},a.name));
-    rs.forEach((r,i)=>p.append(h('div',{class:'pq'},h('div',{class:'t'},(i+1)+'. ',chip(r.purpose,PCLS[r.purpose]),has(r.q)?'':'[보완 과제] ',rowText(r)),
-      h('div',{class:'i'},(has(r.q)?'왜 묻나: ':'왜 하나: ')+(r.intent||'')),h('div',{class:'box'},rowVal(r)||''))));}
+  const teacher=who==='teacher';
+  p.append(h('div',{class:'ph'},LABEL+(teacher?' 면담지 (담임용)':' 면담 질문지')),h('div',{class:'pm'},sel.scope==='need'?'확인과 채우기 질문만 (사실 확인, 빈 곳 채우기, 이전 기록과 잇기)':'전체 질문'));
+  if(!teacher) p.append(h('div',{class:'note'},'문장을 다듬지 말고, 실제로 한 일과 숫자를 중심으로 짧게 적습니다. 기억나지 않거나 하지 않은 일은 "모름" 또는 "안 함"이라고 적습니다.'));
+  let first=true;
+  for(const a of arr(D.acts)){if(!sel.acts[a.name]) continue;const rs=selRows(sel,a);if(!rs.length) continue;
+    p.append(h('div',{class:'pa'+(first?'':' brk')},actLetter(a)+'. '+a.name+(has(a.src)&&!teacher?' ('+a.src+')':'')));first=false;
+    for(const r of rs){const c=codeOfRow[hash(rowText(r))];
+      p.append(h('div',{class:'pq'},h('div',{class:'t'},c+'. ',teacher?chip(r.purpose,PCLS[r.purpose]):null,has(r.q)?'':'[해 올 일] ',rowText(r)),
+        teacher?h('div',{class:'i'},(has(r.q)?'왜 묻나: ':'왜 하나: ')+(r.intent||'')):null,
+        h('div',{class:'box'},teacher?(rowVal(r)||''):'')));}}
   return p;
 }
-function printMode(mode){const old=document.getElementById('p-print');if(old) old.remove();
-  document.getElementById('app').append(buildPrint(mode));document.getElementById('printmenu').classList.remove('on');setTimeout(()=>window.print(),50);}
+function doPrint(sel,who){const old=document.getElementById('p-print');if(old) old.remove();closeModal();
+  document.getElementById('app').append(buildPrint(sel,who));setTimeout(()=>window.print(),50);}
+function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.remove());}
+function openModal(title,sub,body){closeModal();
+  const m=h('div',{class:'modal',onclick:e=>{if(e.target===m) closeModal();}},h('div',{class:'box'},h('h2',null,title),sub?h('p',{class:'sub'},sub):null,body));
+  document.body.append(m);return m;}
+function openQSheet(){
+  const sel=qsel();
+  const keep=()=>{S.qsel={acts:sel.acts,scope:sel.scope};persist();cnt.textContent='고른 질문과 과제: '+selCount(sel)+'개';};
+  const boxes={};
+  const acts=h('div',{class:'acts'},arr(D.acts).map(a=>{const k=actCount(a);const cb=h('input',{type:'checkbox'});cb.checked=sel.acts[a.name];boxes[a.name]=cb;
+    cb.addEventListener('change',()=>{sel.acts[a.name]=cb.checked;keep();});
+    return h('label',null,cb,h('span',null,h('span',{class:'nm'},actLetter(a)+'. '+shortName(a)),h('span',{class:'mt'},(a.view&&a.view.verdict?a.view.verdict+', ':'')+'질문과 과제 '+k.n+'개, '+k.d+'개 답함')));}));
+  const setAll=f=>{for(const a of arr(D.acts)){const v=f(a);sel.acts[a.name]=v;boxes[a.name].checked=v;}keep();};
+  const picked=a=>AREAS.some(x=>{const v=pickOf(x,a.name);return v==='main'||v==='with';});
+  const anyPick=arr(D.acts).some(picked);
+  const quick=h('div',{class:'quick'},h('button',{class:'btn',type:'button',onclick:()=>setAll(()=>true)},'모두 고르기'),h('button',{class:'btn',type:'button',onclick:()=>setAll(()=>false)},'모두 풀기'),
+    anyPick?h('button',{class:'btn',type:'button',onclick:()=>setAll(picked)},'4번 화면에서 고른 활동만'):null);
+  const sc=v=>{const r=h('input',{type:'radio',name:'qscope'});r.checked=sel.scope===v;r.addEventListener('change',()=>{sel.scope=v;keep();});return r;};
+  const scope=h('div',{class:'scope'},
+    h('label',null,sc('need'),' 확인과 채우기 질문만',h('span',null,'사실 확인, 빈 곳 채우기, 이전 기록과 잇기')),
+    h('label',null,sc('all'),' 전체',h('span',null,'더 풍성하게 하는 질문까지 모두')));
+  const cnt=h('div',{class:'cnt'});
+  const go2=f=>()=>{if(!selCount(sel)){toast('고른 질문이 없습니다. 활동을 하나 이상 골라 주세요.');return;}f();};
+  const btns=h('div',{class:'acts2'},
+    h('button',{class:'btn primary',type:'button',onclick:go2(()=>{copy(studentText(sel),'학생용 질문지를 복사했습니다. 메신저나 활동기록 시스템에 붙여넣어 보내세요.');closeModal();})},'학생용 복사'),
+    h('button',{class:'btn',type:'button',onclick:go2(()=>doPrint(sel,'student'))},'학생용 인쇄'),
+    h('button',{class:'btn',type:'button',onclick:go2(()=>doPrint(sel,'teacher'))},'담임 면담지 인쇄 (의도 포함)'),
+    h('button',{class:'btn',type:'button',onclick:closeModal},'닫기'));
+  openModal('질문지 만들기','학생에게 보낼 활동과 질문 범위를 고릅니다. 고르지 않은 활동의 질문도 브리핑에는 그대로 남습니다.',
+    [h('div',{class:'stepk'},'1. 활동 고르기'),quick,acts,h('div',{class:'stepk'},'2. 질문 범위'),scope,cnt,
+     h('p',{class:'small muted',style:'margin:8px 0 0'},'학생용에는 질문의 의도와 판단이 들어가지 않습니다. 의도를 보면 학생이 답을 맞춰 쓰기 쉽기 때문입니다.'),btns]);
+  keep();
+}
+function parseAnswers(txt){
+  const out=[];let cur=null;
+  for(const line of String(txt).replace(/\r/g,'').split('\n')){
+    const m=line.match(/^\s*\[?\s*([가-힣]|\d+)\s*-\s*(\d+)\s*\]?\s*[.):]?\s*/);
+    const code=m?m[1]+'-'+m[2]:null;
+    if(/^\s*(■|\[.*질문지\])/.test(line)){cur=null;continue;}
+    if(code&&rowOfCode[code]){cur={code,lines:[line.slice(m[0].length)]};out.push(cur);}
+    else if(cur) cur.lines.push(line);}
+  return out.map(b=>{const t=b.lines.join('\n');const mk=t.match(/(^|\n)\s*(답|결과)\s*[:：]\s*/);
+    let ans;if(mk) ans=t.slice(mk.index+mk[0].length);
+    else{const {r}=rowOfCode[b.code];const q=rowText(r);const first=b.lines[0].trim();
+      ans=(first&&q.indexOf(first.slice(0,12))===0)?b.lines.slice(1).join('\n'):t;}
+    ans=ans.replace(/^\s+|\s+$/g,'');
+    return {code:b.code,ans};}).filter(x=>has(x.ans)&&!/^\s*$/.test(x.ans));
+}
+function openImport(){
+  const ta=h('textarea',{placeholder:'학생이 보내온 답을 통째로 붙여넣습니다. 가-1, 가-2 같은 번호를 보고 제자리에 넣습니다.'});
+  const prev=h('div');
+  const read=()=>{prev.innerHTML='';const items=parseAnswers(ta.value);
+    if(!items.length){prev.append(h('p',{class:'small',style:'color:var(--low);margin-top:10px'},'번호(가-1 등)가 붙은 답을 찾지 못했습니다. 학생용 질문지의 번호가 지워지지 않았는지 확인해 주세요.'));return;}
+    const rows=items.map(x=>{const {a,r}=rowOfCode[x.code];const cur=rowVal(r);const cb=h('input',{type:'checkbox'});cb.checked=!has(cur);
+      return {x,r,cb,el:h('label',null,cb,h('span',{class:'cd'},x.code),h('span',null,x.ans.length>90?x.ans.slice(0,90)+'…':x.ans,has(cur)?h('span',{class:'ex'},'이미 적힌 답이 있습니다. 체크하면 새 답으로 바꿉니다.'):null))};});
+    prev.append(h('p',{class:'small',style:'margin:12px 0 0'},'찾은 답 '+items.length+'개. 넣을 답을 확인하고 \'넣기\'를 누릅니다.'),h('div',{class:'prev'},rows.map(x=>x.el)),
+      h('div',{class:'acts2'},h('button',{class:'btn primary',type:'button',onclick:()=>{let n=0;
+        for(const {x,r,cb} of rows){if(!cb.checked) continue;const k=hash(rowText(r));if(has(r.q)) S.answers[k]=x.ans;else S.tasks[k]=x.ans;n++;}
+        persist();closeModal();go('acts');toast(n+'개의 답을 넣었습니다.');}},'넣기'),h('button',{class:'btn',type:'button',onclick:closeModal},'닫기')));};
+  openModal('학생 답 붙여넣기','학생에게 보낸 질문지에 학생이 답을 적어 돌려주면, 그 글을 통째로 붙여넣습니다.',
+    [ta,h('div',{class:'acts2'},h('button',{class:'btn primary',type:'button',onclick:read},'답 읽기'),h('button',{class:'btn',type:'button',onclick:closeModal},'닫기')),prev]);
+  setTimeout(()=>ta.focus(),0);
+}
 
 /* ---------- 이동, 저장 ---------- */
 function refreshStatus(){document.querySelectorAll('.side a[data-p]').forEach(a=>{const pg=NAV.find(x=>x.id===a.dataset.p);a.querySelector('.s').textContent=pg.sub();});}
@@ -820,14 +918,14 @@ function go(id,tab){
   history.replaceState(null,'','#'+id); window.scrollTo({top:0});
   setTimeout(()=>document.querySelectorAll('.page.on textarea').forEach(autosize),0);
 }
-function copy(text){const done=()=>toast('요청문을 복사했습니다. 대화에 붙여넣어 보내 주세요.');
+function copy(text,msg){const done=()=>toast(msg||'요청문을 복사했습니다. 대화에 붙여넣어 보내 주세요.');
   if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,fb);}else fb();
   function fb(){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){toast('복사하지 못했습니다. 미리 보기에서 직접 복사해 주세요.');}document.body.removeChild(t);}}
 function saveFile(){persist();
   const c=document.documentElement.cloneNode(true);
   c.querySelector('#app').innerHTML='';c.querySelector('#side').innerHTML='';
   c.querySelector('#init-state').textContent=JSON.stringify(S).replace(/<\//g,'<\\/');c.querySelector('#toast').className='toast';
-  const pm=c.querySelector('#printmenu'); if(pm) pm.className='printmenu';
+  c.querySelectorAll('.modal,#p-print').forEach(x=>x.remove());
   const html='<!DOCTYPE html>\n'+c.outerHTML;const d=new Date();
   const stamp=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=LABEL.replace(/\s+/g,'')+'_브리핑_'+stamp+'.html';
@@ -841,10 +939,9 @@ for(const pg of PAGES){
 }
 document.getElementById('app').append(...NAV.map(pg=>BUILD[pg.id]()));
 document.getElementById('btn-save').addEventListener('click',saveFile);
-const pmenu=document.getElementById('printmenu');
-document.getElementById('btn-print').addEventListener('click',e=>{e.stopPropagation();pmenu.classList.toggle('on');});
-pmenu.querySelectorAll('.pop button').forEach(b=>b.addEventListener('click',()=>printMode(b.dataset.mode)));
-document.addEventListener('click',e=>{if(!pmenu.contains(e.target)) pmenu.classList.remove('on');});
+document.getElementById('btn-qsheet').addEventListener('click',openQSheet);
+document.getElementById('btn-import').addEventListener('click',openImport);
+document.addEventListener('keydown',e=>{if(e.key==='Escape') closeModal();});
 window.addEventListener('afterprint',()=>{const x=document.getElementById('p-print');if(x) x.remove();});
 showSaved();
 const start=(location.hash||'#overview').slice(1);
