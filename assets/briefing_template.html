@@ -326,6 +326,8 @@ textarea.filled{border-color:#b9d2ea;background:#fff}
 .modal .prev label:first-child{border-top:0}
 .modal .prev .cd{font-weight:700;color:var(--accent)}
 .modal .prev .ex{color:var(--mid);font-size:12.5px;display:block}
+.modal .prev .ex.warn{color:var(--low);font-weight:700}
+.modal .warnbox{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--low-bg);color:var(--low);font-weight:700}
 .qcode{display:inline-block;font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:0 7px;margin-right:6px;vertical-align:middle}
 #p-print .pa.brk{break-before:page}
 #p-print .note{font-size:10.5pt;border:1px solid #999;border-radius:6px;padding:6px 10px;margin:6px 0 10px}
@@ -876,27 +878,34 @@ function openQSheet(){
   keep();
 }
 function parseAnswers(txt){
-  const out=[];let cur=null;
+  const out=[];let cur=null,label=null;
+  const norm=x=>String(x||'').replace(/\[해 올 일\]/g,'').replace(/[\s.,?!'"‘’“”·]/g,'');
   for(const line of String(txt).replace(/\r/g,'').split('\n')){
+    const hd=line.match(/^\s*\[(.+?)\s*면담 질문지\]/);
+    if(hd){if(label===null) label=hd[1].trim();cur=null;continue;}
     const m=line.match(/^\s*\[?\s*([가-힣]|\d+)\s*-\s*(\d+)\s*\]?\s*[.):]?\s*/);
     const code=m?m[1]+'-'+m[2]:null;
-    if(/^\s*(■|\[.*질문지\])/.test(line)){cur=null;continue;}
+    if(/^\s*■/.test(line)){cur=null;continue;}
     if(code&&rowOfCode[code]){cur={code,lines:[line.slice(m[0].length)]};out.push(cur);}
     else if(cur) cur.lines.push(line);}
-  return out.map(b=>{const t=b.lines.join('\n');const mk=t.match(/(^|\n)\s*(답|결과)\s*[:：]\s*/);
+  const items=out.map(b=>{const t=b.lines.join('\n');const mk=t.match(/(^|\n)\s*(답|결과)\s*[:：]\s*/);
+    const {r}=rowOfCode[b.code];const q=norm(rowText(r));const first=norm(b.lines[0]);
+    const same=!first||q.indexOf(first.slice(0,15))===0||first.indexOf(q.slice(0,15))===0;
     let ans;if(mk) ans=t.slice(mk.index+mk[0].length);
-    else{const {r}=rowOfCode[b.code];const q=rowText(r);const first=b.lines[0].trim();
-      ans=(first&&q.indexOf(first.slice(0,12))===0)?b.lines.slice(1).join('\n'):t;}
+    else ans=(first&&same)?b.lines.slice(1).join('\n'):t;
     ans=ans.replace(/^\s+|\s+$/g,'');
-    return {code:b.code,ans};}).filter(x=>has(x.ans)&&!/^\s*$/.test(x.ans));
+    return {code:b.code,ans,diff:!same};}).filter(x=>has(x.ans)&&!/^\s*$/.test(x.ans));
+  return {label,items};
 }
 function openImport(){
   const ta=h('textarea',{placeholder:'학생이 보내온 답을 통째로 붙여넣습니다. 가-1, 가-2 같은 번호를 보고 제자리에 넣습니다.'});
   const prev=h('div');
-  const read=()=>{prev.innerHTML='';const items=parseAnswers(ta.value);
+  const read=()=>{prev.innerHTML='';const got=parseAnswers(ta.value),items=got.items;
+    const other=got.label!==null&&got.label!==LABEL;
     if(!items.length){prev.append(h('p',{class:'small',style:'color:var(--low);margin-top:10px'},'번호(가-1 등)가 붙은 답을 찾지 못했습니다. 학생용 질문지의 번호가 지워지지 않았는지 확인해 주세요.'));return;}
-    const rows=items.map(x=>{const {a,r}=rowOfCode[x.code];const cur=rowVal(r);const cb=h('input',{type:'checkbox'});cb.checked=!has(cur);
-      return {x,r,cb,el:h('label',null,cb,h('span',{class:'cd'},x.code),h('span',null,x.ans.length>90?x.ans.slice(0,90)+'…':x.ans,has(cur)?h('span',{class:'ex'},'이미 적힌 답이 있습니다. 체크하면 새 답으로 바꿉니다.'):null))};});
+    const rows=items.map(x=>{const {a,r}=rowOfCode[x.code];const cur=rowVal(r);const cb=h('input',{type:'checkbox'});cb.checked=!has(cur)&&!other&&!x.diff;
+      return {x,r,cb,el:h('label',null,cb,h('span',{class:'cd'},x.code),h('span',null,x.ans.length>90?x.ans.slice(0,90)+'…':x.ans,x.diff?h('span',{class:'ex warn'},'이 번호의 질문이 이 브리핑의 질문과 다릅니다. 다른 학생의 질문지일 수 있습니다.'):null,has(cur)?h('span',{class:'ex'},'이미 적힌 답이 있습니다. 체크하면 새 답으로 바꿉니다.'):null))};});
+    if(other) prev.append(h('p',{class:'small warnbox'},'이 답은 \''+got.label+'\' 질문지에서 왔습니다. 지금 브리핑은 \''+LABEL+'\'입니다. 다른 학생의 답일 수 있어 모두 체크를 풀어 두었습니다.'));
     prev.append(h('p',{class:'small',style:'margin:12px 0 0'},'찾은 답 '+items.length+'개. 넣을 답을 확인하고 \'넣기\'를 누릅니다.'),h('div',{class:'prev'},rows.map(x=>x.el)),
       h('div',{class:'acts2'},h('button',{class:'btn primary',type:'button',onclick:()=>{let n=0;
         for(const {x,r,cb} of rows){if(!cb.checked) continue;const k=hash(rowText(r));if(has(r.q)) S.answers[k]=x.ans;else S.tasks[k]=x.ans;n++;}
